@@ -19,10 +19,18 @@ export type Account = Readonly<{
   username: string;
   password: string;
   email: string;
+  /**
+   * The name Fred shows in the account menu, when the environment gives one:
+   * an identity provider can send no email, as Microsoft Entra ID does for an
+   * account whose mail is empty. The menu check then reads this name.
+   */
+  shownName?: string;
 }>;
 
 const FIELDS = ["USERNAME", "PASSWORD", "EMAIL"] as const;
-type Field = (typeof FIELDS)[number];
+/** Fields an account may leave out. */
+const OPTIONAL_FIELDS = ["NAME"] as const;
+type Field = (typeof FIELDS)[number] | (typeof OPTIONAL_FIELDS)[number];
 
 /** An account's name in upper snake case, as its variables carry it: SECOND_USER. */
 const upperSnake = (name: AccountName) =>
@@ -41,7 +49,7 @@ export function accountVariable(
 const NAMES = ACCOUNT_NAMES.map(upperSnake).join("|");
 
 const ACCOUNT_VARIABLE = new RegExp(
-  `^ACCOUNT_(${NAMES})_(${FIELDS.join("|")})(_([2-9]|[1-9][0-9]+))?$`,
+  `^ACCOUNT_(${NAMES})_(${[...FIELDS, ...OPTIONAL_FIELDS].join("|")})(_([2-9]|[1-9][0-9]+))?$`,
 );
 
 /** Whether a key is the variable of a field of an account in some set. */
@@ -79,11 +87,13 @@ export class AccountSet {
       this.env[accountVariable(name, field, this.number)]?.trim() ?? "";
     if (FIELDS.some((field) => !read(field)))
       throw new SettingsError([INCOMPLETE_ACCOUNTS]);
+    const shownName = read("NAME");
     return Object.freeze({
       name,
       username: read("USERNAME"),
       password: read("PASSWORD"),
       email: read("EMAIL"),
+      ...(shownName ? { shownName } : {}),
     });
   }
 }

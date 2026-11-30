@@ -88,6 +88,11 @@ Fred's user picker shows in parentheses; `_EMAIL` the address Fred's account
 menu shows. Each group holds a separate account, or the same platform
 administrator in all four groups for the single-account selection.
 
+When Fred's account menu shows a name but no email, as for an Entra account
+whose mail is empty, add `ACCOUNT_ADMIN_NAME=`, `ACCOUNT_MEMBER_NAME=`,
+`ACCOUNT_SECOND_USER_NAME=` and `ACCOUNT_OUTSIDER_NAME=` with that name: the
+check of the signed-in account then reads it instead of the email.
+
 ## 2. The run folder
 
 ```bash

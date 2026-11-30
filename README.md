@@ -59,6 +59,12 @@ environment keep their values.
 | `ACCOUNT_OUTSIDER_USERNAME`, `_PASSWORD`, `_EMAIL`    | `outsider`, a user never added to any team                                   |
 | The same names ending in `_2`, `_3` and so on         | Account sets 2, 3 and so on                                                  |
 
+Each account may also set `ACCOUNT_*_NAME`, such as `ACCOUNT_MEMBER_NAME`:
+the name Fred shows at the top of the account menu. The check of the
+signed-in account then reads this name instead of the email. Set it when
+Fred's account menu shows no email, as for a Microsoft Entra ID account
+whose mail is empty.
+
 Account set 1 serves the first worker, set 2 the second, and so on: a run of
 two workers needs sets 1 and 2. Global setup stops before a browser starts
 if either set is incomplete. Give each worker its own set of dedicated

@@ -44,11 +44,14 @@ export class AccountMenu {
     await expect(this.menu).toBeHidden();
   }
 
-  /** Expects the menu to show the account's email, then closes it. */
+  /**
+   * Expects the menu to show the account, then closes it: its name when the
+   * environment gives one (`ACCOUNT_*_NAME`), otherwise its email.
+   */
   @step
   async expectSignedInAs(account: Account): Promise<void> {
     await this.open();
-    await expect(this.menu).toContainText(account.email);
+    await expect(this.menu).toContainText(account.shownName ?? account.email);
     await this.close();
   }
 

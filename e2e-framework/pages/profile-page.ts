@@ -136,14 +136,17 @@ export class ProfilePage {
   }
 
   /**
-   * Expects the profile of this account, shown by its email. An identity
-   * provider whose username is the email, such as Microsoft Entra ID with a
-   * UPN that is the address, shows that text twice.
+   * Expects the profile of this account, shown by its email, or by its name
+   * when the environment gives one (`ACCOUNT_*_NAME`). An identity provider
+   * whose username is the email, such as Microsoft Entra ID with a UPN that
+   * is the address, shows that text twice.
    */
   @step
   async expectAccount(account: Account): Promise<void> {
     await this.expectShown();
-    await expect(this.text(account.email).first()).toBeVisible();
+    await expect(
+      this.text(account.shownName ?? account.email).first(),
+    ).toBeVisible();
   }
 
   /**
