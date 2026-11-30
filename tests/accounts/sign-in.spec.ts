@@ -18,3 +18,23 @@ test.describe("Sign-in", { tag: ["@account", "@smoke"] }, () => {
     );
   });
 });
+
+test.describe("Sign-in pages", { tag: "@account" }, () => {
+  test.describe("The identity provider's pages show in the language of the tests' browser", () => {
+    test(
+      "Every sign-in page is in English",
+      { tag: "@preprod" },
+      async ({ visitor, accounts }) => {
+        await test.step("visitor loads the home page and is sent to the sign-in pages", async () => {
+          await visitor.pages.home.open();
+          await visitor.pages.signIn.expectShown();
+        });
+        const readings =
+          await test.step("visitor signs in as member and reads the language and the buttons of each sign-in page", () =>
+            visitor.pages.signIn.signInReadingPages(accounts.get("member")));
+        await test.step("visitor saw every sign-in page in English", () =>
+          visitor.pages.signIn.expectInLanguage(readings, "en"));
+      },
+    );
+  });
+});
