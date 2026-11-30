@@ -6,6 +6,7 @@ import {
   stepElement,
 } from "../components/sign-in-actions.ts";
 import type { Account } from "../config/accounts.ts";
+import { fredBaseUrl } from "../config/settings.ts";
 import {
   isOptional,
   readSignInSteps,
@@ -45,11 +46,8 @@ export class SignInPage {
   @step
   async signIn(account: Account): Promise<void> {
     const { actions } = this;
-    for (const signInStep of this.steps) {
-      if (
-        isOptional(signInStep) &&
-        !(await stepElement(this.page, signInStep).isVisible())
-      )
+    for (const [index, signInStep] of this.steps.entries()) {
+      if (isOptional(signInStep) && !(await this.shows(signInStep, index)))
         continue;
       if ("click" in signInStep) await actions.click(signInStep.click);
       else await actions.fill(signInStep.fill, signInStep.with, account);
@@ -67,9 +65,10 @@ export class SignInPage {
     account: Account,
   ): Promise<readonly SignInPageReading[]> {
     const readings: SignInPageReading[] = [];
-    for (const signInStep of this.steps) {
+    for (const [index, signInStep] of this.steps.entries()) {
       const element = stepElement(this.page, signInStep);
-      if (isOptional(signInStep) && !(await element.isVisible())) continue;
+      if (isOptional(signInStep) && !(await this.shows(signInStep, index)))
+        continue;
       const title = stepTitle(signInStep);
       try {
         await expect(element).toBeVisible();
@@ -100,6 +99,28 @@ export class SignInPage {
       others.map(describeReading),
       `Sign-in pages not in "${language}". Pages read:\n${readings.map(describeReading).join("\n")}`,
     ).toEqual([]);
+  }
+
+  /**
+   * Whether an optional step shows. A leading one shows at once, as its page
+   * is open. The last one shows once its page loads, unless the provider
+   * skips that page and the browser returns to Fred first.
+   */
+  private async shows(signInStep: SignInStep, index: number): Promise<boolean> {
+    const element = stepElement(this.page, signInStep);
+    if (index < this.steps.length - 1) return await element.isVisible();
+    const fred = fredBaseUrl();
+    const shown = element.waitFor({ state: "visible" }).then(
+      () => true,
+      () => false,
+    );
+    const back = this.page
+      .waitForURL((url) => url.origin === fred)
+      .then(
+        () => false,
+        () => false,
+      );
+    return await Promise.race([shown, back]);
   }
 
   /** The language of the page and the texts of its visible buttons. */

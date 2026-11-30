@@ -32,9 +32,9 @@ const STEPS = z
   .refine(
     (steps) =>
       steps
-        .slice(leadingOptional(steps).length)
+        .slice(leadingOptional(steps).length, -1)
         .every((step) => !isOptional(step)),
-    "a step with ifShown comes before every other step",
+    "a step with ifShown comes before every other step, or is the last step",
   )
   .refine(
     (steps) => leadingOptional(steps).length < steps.length,
@@ -45,7 +45,11 @@ export type AccountValue = z.infer<typeof accountValue>;
 export type SignInStep = Readonly<z.infer<typeof STEP>>;
 export type SignInSteps = readonly [SignInStep, ...SignInStep[]];
 
-/** A click that is carried out only when its button or link shows, such as an account picker's. */
+/**
+ * A click that is carried out only when its button or link shows: at the
+ * start, such as an account picker's; or last, such as a question the
+ * provider asks only once per browser, like "Stay signed in?".
+ */
 export function isOptional(step: SignInStep): boolean {
   return "click" in step && step.ifShown === true;
 }
