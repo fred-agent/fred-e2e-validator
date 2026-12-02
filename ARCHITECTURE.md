@@ -379,7 +379,9 @@ what the tests created.
   rejected, and the chart renders the file of each release.
   `fredBaseUrl()` in `config/settings.ts` is the one reader of Fred's
   address, its origin, for `playwright.config.ts` and the service.
-  `includeTags` is the project's `grep`
+  `sweepTeams` makes the project `sweep`, the setup file
+  `tests/cleanup/sweep.setup.ts` and its `sweeper` fixture, a dependency of
+  the tests. `includeTags` is the project's `grep`
   ([grep](https://playwright.dev/docs/api/class-testproject#test-project-grep)):
   when it holds tags, only the cases carrying one of them are selected, and a
   command-line `--grep` narrows that selection. `excludeTags` is the

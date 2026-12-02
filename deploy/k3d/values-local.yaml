@@ -8,6 +8,7 @@ envConfig:
   factoryFixtureTimeout: 120000
   includeTags: []
   excludeTags: []
+  sweepTeams: false
 
 accounts:
   existingSecret: fred-e2e-tests-accounts # pragma: allowlist secret

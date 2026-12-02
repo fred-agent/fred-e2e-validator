@@ -17,6 +17,7 @@ const envConfig: EnvConfig = {
   factoryFixtureTimeout: 120_000,
   includeTags: [],
   excludeTags: [],
+  sweepTeams: false,
 };
 
 describe("service settings", () => {

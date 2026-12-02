@@ -70,6 +70,8 @@ const ENV_CONFIG = z.strictObject({
   includeTags: z.array(tag),
   /** The tags whose tests this environment leaves out, such as "@model". */
   excludeTags: z.array(tag),
+  /** Whether the run first removes the temporary teams earlier runs left behind, as the platform administrator. */
+  sweepTeams: z.boolean(),
 });
 
 export type EnvConfig = Readonly<

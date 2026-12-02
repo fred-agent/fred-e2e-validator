@@ -120,13 +120,16 @@ It holds `e2e.env` and three files mounted over the image's own.
   "expectTimeout": 15000,
   "factoryFixtureTimeout": 120000,
   "includeTags": ["@functional"],
-  "excludeTags": ["@model"]
+  "excludeTags": ["@model"],
+  "sweepTeams": true
 }
 ```
 
 `includeTags`: `@functional` runs only the functional cases that are safe on a
 shared environment. `excludeTags`: `@model` leaves out the tests that call a
-language model.
+language model. `sweepTeams`: before the tests, the platform administrator
+removes the `e2e …` teams that earlier runs left behind and that are more
+than an hour old.
 `browser`: `msedge`, the default, runs Microsoft Edge Stable from the image;
 `chromium` is the alternative.
 

@@ -6,5 +6,6 @@
   "expectTimeout": 15000,
   "factoryFixtureTimeout": 120000,
   "includeTags": [],
-  "excludeTags": []
+  "excludeTags": [],
+  "sweepTeams": false
 }

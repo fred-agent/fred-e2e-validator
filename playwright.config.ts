@@ -118,6 +118,12 @@ const reporter: ReporterDescription[] = progressFile
       leftovers,
     ];
 
+/** The browser of `env-config.json`, as its device descriptor and channel. */
+const browserUse = {
+  ...devices[DEVICES[envConfig.browser]],
+  ...(envConfig.browser === "msedge" ? { channel: "msedge" as const } : {}),
+};
+
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
@@ -146,12 +152,15 @@ export default defineConfig({
     video: "off",
   },
   projects: [
+    // With sweepTeams, before the tests, removes the temporary teams earlier
+    // runs left behind, whatever tags the tests select.
+    ...(envConfig.sweepTeams
+      ? [{ name: "sweep", testMatch: /sweep\.setup\.ts$/, use: browserUse }]
+      : []),
     {
       name: envConfig.browser,
-      use: {
-        ...devices[DEVICES[envConfig.browser]],
-        ...(envConfig.browser === "msedge" ? { channel: "msedge" } : {}),
-      },
+      ...(envConfig.sweepTeams ? { dependencies: ["sweep"] } : {}),
+      use: browserUse,
       ...(grep ? { grep } : {}),
       ...(grepInvert ? { grepInvert } : {}),
     },

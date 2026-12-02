@@ -90,7 +90,8 @@ tests. The committed file:
   "expectTimeout": 15000,
   "factoryFixtureTimeout": 120000,
   "includeTags": [],
-  "excludeTags": []
+  "excludeTags": [],
+  "sweepTeams": false
 }
 ```
 
@@ -104,6 +105,7 @@ tests. The committed file:
 | `factoryFixtureTimeout` | The timeout of each factory fixture's setup and teardown, in milliseconds  |
 | `includeTags`           | The tags this environment runs only, such as `@functional`; empty runs all |
 | `excludeTags`           | The tags whose tests this environment leaves out, such as `@model`         |
+| `sweepTeams`            | Whether the run first removes the `e2e …` teams earlier runs left behind   |
 
 Every key is required. An unknown key, a `fredBaseUrl` that is not an http
 or https address, and a `fredBaseUrl` with a user name, a password, a path
@@ -244,6 +246,16 @@ this selection further and cannot widen it. Preview the selection:
 ```bash
 npx playwright test --list --reporter=list
 ```
+
+With `"sweepTeams": true`, the run first runs the project `sweep`, a
+[project dependency](https://playwright.dev/docs/test-projects#dependencies)
+of the tests whatever they select: the platform administrator removes each
+team it can open whose name is `e2e <word> <stamp>` and whose stamp, the UTC
+start time of the test that created it, is more than an hour old. A test
+keeps its teams for minutes, so a run in progress elsewhere keeps its own.
+A team the sweep cannot remove is reported in `leftovers.json`, and the
+sweep's test fails. The sweep needs the platform administrator's account:
+keep `sweepTeams` off for a profile without one.
 
 ### Shared canary
 

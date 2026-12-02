@@ -14,6 +14,9 @@ const BOOTSTRAP = "Fred's bootstrap (GET /control-plane/v1/frontend/bootstrap)";
 /** Step titles omit the contents of this object. */
 export type TeamId = Readonly<{ id: string }>;
 
+/** A team the signed-in user can open, by its ID and name. */
+export type ListedTeam = TeamId & Readonly<{ name: string }>;
+
 /** A JSON object's fields, or undefined for any other value. */
 function fieldsOf(value: unknown): Record<string, unknown> | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -89,6 +92,19 @@ export class FredApi {
       throw new Error(
         "The creation response did not confirm the new team's ID.",
       );
+  }
+
+  /** The teams the signed-in account can open, from the home page's bootstrap. */
+  @step
+  async listTeams(): Promise<readonly ListedTeam[]> {
+    const { bootstrap } = await this.loadBootstrap();
+    return userTeams(bootstrap).flatMap((team) =>
+      typeof team?.id === "string" &&
+      team.id.trim() &&
+      typeof team.name === "string"
+        ? [Object.freeze({ id: team.id, name: team.name })]
+        : [],
+    );
   }
 
   /** Deletes the recorded team if the signed-in account still lists its ID. */

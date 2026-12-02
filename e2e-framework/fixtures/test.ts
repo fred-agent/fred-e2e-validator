@@ -1,9 +1,9 @@
 // The test the test files import, with its fixtures: the worker's account
 // set, test data and storage states; the users `admin`, `member`,
-// `secondUser`, `outsider` and `visitor`; and the factory fixtures `teams`,
+// `secondUser`, `outsider` and `visitor`; the factory fixtures `teams`,
 // `folders`, `agents`, `personalAgent`, `prompts` and `preferences`, which
 // remove what they create, and restore what they change, in their own
-// teardown.
+// teardown; and `sweeper`, whose teardown removes what earlier runs left.
 import { stripVTControlCharacters } from "node:util";
 import { test as base, type TestInfo } from "@playwright/test";
 import { AccountSet, type AccountName } from "../config/accounts.ts";
@@ -24,6 +24,7 @@ import { Folders } from "./folders.ts";
 import { Preferences } from "./preferences.ts";
 import { Prompts } from "./prompts.ts";
 import { StorageStates } from "./storage-states.ts";
+import { Sweeper } from "./sweeper.ts";
 import { Teams } from "./teams.ts";
 import {
   TestUsers,
@@ -90,6 +91,8 @@ type TestFixtures = {
   personalAgent: Readonly<{ create: (word: string) => Promise<Agent> }>;
   prompts: Prompts;
   preferences: Preferences;
+  /** Finds the temporary teams earlier runs left behind; its teardown removes them. */
+  sweeper: Sweeper;
 };
 
 function twoDigits(value: number): string {
@@ -348,6 +351,16 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       const setupMs = performance.now() - setupStart;
       await use(prompts);
       await removeEach(() => prompts.removals(), testUsers, testInfo, setupMs);
+    },
+    { timeout: FACTORY_FIXTURE_TIMEOUT },
+  ],
+  sweeper: [
+    async ({ testUsers }, use, testInfo) => {
+      const setupStart = performance.now();
+      const sweeper = new Sweeper(testUsers);
+      const setupMs = performance.now() - setupStart;
+      await use(sweeper);
+      await removeEach(() => sweeper.removals(), testUsers, testInfo, setupMs);
     },
     { timeout: FACTORY_FIXTURE_TIMEOUT },
   ],

@@ -8,7 +8,7 @@ ConfigMap-only change.
 {{- $name := .Release.Name | trunc 63 | trimSuffix "-" -}}
 {{- $secret := required "accounts.existingSecret is required: the Secret with the synthetic accounts" .Values.accounts.existingSecret -}}
 {{- $envConfig := required "envConfig is required: the release's env-config.json, every key of its schema" .Values.envConfig | default dict -}}
-{{- range list "fredBaseUrl" "workers" "browser" "testTimeout" "expectTimeout" "factoryFixtureTimeout" "includeTags" "excludeTags" -}}
+{{- range list "fredBaseUrl" "workers" "browser" "testTimeout" "expectTimeout" "factoryFixtureTimeout" "includeTags" "excludeTags" "sweepTeams" -}}
 {{- if not (hasKey $envConfig .) -}}
 {{- fail (printf "envConfig.%s is required: envConfig holds every key of env-config.json" .) -}}
 {{- end -}}
