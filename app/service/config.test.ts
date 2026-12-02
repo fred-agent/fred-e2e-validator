@@ -15,6 +15,7 @@ const envConfig: EnvConfig = {
   testTimeout: 120_000,
   expectTimeout: 15_000,
   factoryFixtureTimeout: 120_000,
+  includeTags: [],
   excludeTags: [],
 };
 

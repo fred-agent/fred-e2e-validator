@@ -50,6 +50,11 @@ const origin = z
     );
   }, "must be an origin, such as http://localhost:8080, without a user name, a password, a path, a query or a fragment");
 
+/** A test tag, such as "@model". */
+const tag = z
+  .string()
+  .regex(/^@[\w-]+$/, "a tag starts with @, such as @model");
+
 const ENV_CONFIG = z.strictObject({
   /** The base URL used for browser navigation. */
   fredBaseUrl: origin,
@@ -61,14 +66,15 @@ const ENV_CONFIG = z.strictObject({
   expectTimeout: milliseconds,
   /** The timeout of each factory fixture's setup and teardown, which leaves its removals time beside the margin. */
   factoryFixtureTimeout: milliseconds.min(3 * REMOVAL_MARGIN_MS),
+  /** The tags this environment runs only, such as "@functional"; empty runs every tag. */
+  includeTags: z.array(tag),
   /** The tags whose tests this environment leaves out, such as "@model". */
-  excludeTags: z.array(
-    z.string().regex(/^@[\w-]+$/, "a tag starts with @, such as @model"),
-  ),
+  excludeTags: z.array(tag),
 });
 
 export type EnvConfig = Readonly<
-  Omit<z.infer<typeof ENV_CONFIG>, "excludeTags"> & {
+  Omit<z.infer<typeof ENV_CONFIG>, "includeTags" | "excludeTags"> & {
+    includeTags: readonly string[];
     excludeTags: readonly string[];
   }
 >;
@@ -92,6 +98,7 @@ export function parseEnvConfig(
     );
   return Object.freeze({
     ...parsed.data,
+    includeTags: Object.freeze([...parsed.data.includeTags]),
     excludeTags: Object.freeze([...parsed.data.excludeTags]),
   });
 }

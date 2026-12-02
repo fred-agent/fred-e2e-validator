@@ -1,5 +1,6 @@
 # Each release must supply the target HTTP or HTTPS origin, workers, browser,
-# testTimeout, expectTimeout, factoryFixtureTimeout and excludeTags in envConfig.
+# testTimeout, expectTimeout, factoryFixtureTimeout, includeTags and excludeTags
+# in envConfig.
 # For a subdomain of localhost, also set localRelay.ingress.
 
 # The release's sign-in.json: the steps of the environment's sign-in pages, each

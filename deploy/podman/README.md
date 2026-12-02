@@ -21,7 +21,7 @@ the sign-in pages that `sign-in.json` describes. Each account has a role:
 | `admin`      | Platform administrator: creates the temporary teams of the tests    |
 | `member`     | Works in the space of `test-data/test-data.json` ("Personal space") |
 | `secondUser` | A second user with no platform role                                 |
-| `outsider`   | A user never added to any team                                      |
+| `outsider`   | A user with no platform role, never added to the tests' teams       |
 
 Four separate accounts, one for each name, run every test. One platform
 administrator standing for all four names runs the
@@ -47,21 +47,29 @@ For each account:
 Sign in once by hand with each account, in a private window of a browser
 set to English, and:
 
-1. Accept the terms of service if Fred shows them.
-2. In the profile, set the language to English and leave no profile
+1. If the provider asks to change the password, change it and keep the new
+   one for `e2e.env`. If it asks to register an MFA method, have the account
+   excluded from MFA instead: the tests cannot answer either page.
+2. Accept the terms of service if Fred shows them.
+3. In the profile, set the language to English and leave no profile
    picture: the tests check the pages by their English labels, and an
    account that saved another language, such as French, fails on the home
    page.
-3. Note the user name Fred shows for the account, in its user picker
-   "First Last (user name)", and the email its account menu shows: they go
-   to `e2e.env` as Fred shows them, capitals included.
+4. Note the user name Fred shows for the account, in its user picker
+   "First Last (user name)", and what its account menu shows under the
+   name, with one click on the account button: the email, or nothing when
+   the account's mail is empty. They go to `e2e.env` as Fred shows them,
+   capitals included. The profile page, one click further, shows the user
+   name, not the menu's email.
 
 Then, as an administrator:
 
 - Give `admin` Fred's platform administrator role, as the environment maps
   roles (from a group or an app role of the token, or in the console).
-- Leave `secondUser` without a platform role and `outsider` outside every
-  team.
+- Leave `secondUser` and `outsider` without a platform role, and never add
+  `outsider` to the tests' teams. A default team that every user joins does
+  not matter: the test only checks that `outsider` does not see the team it
+  creates.
 
 ### The accounts file
 
@@ -111,11 +119,14 @@ It holds `e2e.env` and three files mounted over the image's own.
   "testTimeout": 120000,
   "expectTimeout": 15000,
   "factoryFixtureTimeout": 120000,
+  "includeTags": ["@functional"],
   "excludeTags": ["@model"]
 }
 ```
 
-`excludeTags`: `@model` leaves out the tests that call a language model.
+`includeTags`: `@functional` runs only the functional cases that are safe on a
+shared environment. `excludeTags`: `@model` leaves out the tests that call a
+language model.
 `browser`: `msedge`, the default, runs Microsoft Edge Stable from the image;
 `chromium` is the alternative.
 
@@ -129,7 +140,7 @@ in English, so Microsoft's pages are too, whatever the tenant's language:
   { "click": "Next" },
   { "fill": "Password", "with": "password" },
   { "click": "Sign in" },
-  { "click": "Yes" }
+  { "click": "Yes", "ifShown": true }
 ]
 ```
 
@@ -137,8 +148,12 @@ in English, so Microsoft's pages are too, whatever the tenant's language:
   sign-out; `ifShown` skips it in a new browser.
 - The email field goes by its placeholder, which depends on the tenant,
   such as `someone@example.com` or `Email, phone, or Skype`.
-- The last step answers "Stay signed in?"; remove it if the tenant does
-  not ask.
+- The last step answers "Stay signed in?". Microsoft asks it once per
+  browser: after a sign-out, the next sign-in in the same browser skips it,
+  so `ifShown` lets the sign-in go on to Fred without it.
+- The texts match the pages exactly. The test "Every sign-in page is in
+  English" lists each page's language and buttons when a step does not
+  match: `run tests/accounts/sign-in.spec.ts --grep "Every sign-in page"`.
 
 `sign-out.json`, what the sign-out asks after "Disconnect". Entra ID asks
 which account to sign out of, then shows its account picker, which the
@@ -227,8 +242,12 @@ platform that offers a single theme hides the "UI theme" select: add
   images still apply. Add it with `-e` when the theme renames labels.
 - `PLAYWRIGHT_HTML_OUTPUT_DIR` and `ZEPHYR_REPORT_DIR` are required: the
   image's own folder is read-only for the run.
-- A long run outlives an SSH session in `tmux`, or with `-d --name fred-e2e`
-  followed by `podman logs -f fred-e2e`.
+- A long run ends with the SSH session that started it. To outlive it, run
+  it in the background with `nohup`, its output in a log file, or start the
+  container with `-d --name fred-e2e` and follow `podman logs -f fred-e2e`.
+- After a change of the image tag or of `fredBaseUrl`, run the lines that
+  set `IMAGE`, `PROXY` and `FRED_HOST` again: a shell keeps the values it
+  set. `e2e.env` and the mounted files are read at each `run`.
 
 ## 5. Reports
 

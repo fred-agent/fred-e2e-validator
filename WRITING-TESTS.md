@@ -212,6 +212,30 @@ A section may contain tests that use several accounts.
 | `@theme-choice`    | The profile's "UI theme" select, which Fred shows only when the platform offers more than one theme                         |
 | `@kpi-store`       | Views that read KPI presets from an OpenSearch KPI store: analytics, a team's usage and the home section "Your activity"    |
 | `@smoke`           | The quick sign-in check                                                                                                     |
+| `@functional`      | Reviewed functional cases that are safe on a shared pre-production environment; see below                                   |
+
+### Reviewing a case for `@functional`
+
+`@functional` selects the cases that check Fred works, on a shared
+pre-production environment, whatever its platform settings. A case qualifies
+when all of the following hold:
+
+- It uses only the dedicated accounts, and never searches for, adds or
+  changes another user, nor grants or withdraws a platform role.
+- It creates only resources named by the fixtures (`e2e …`), in a team it
+  creates or in a dedicated account's personal space, and registers each
+  one for removal before checking it.
+- It neither reads nor changes a section of the technical console that holds
+  platform settings, sets no capability when it creates a team, and carries
+  no optional feature tag (`@ppt`, `@docx`, `@wiki`, `@kpi-store`,
+  `@theme-choice`, `@apps`, `@model-discovery`). `@model` is allowed: each
+  environment includes or excludes it.
+- Its assertions check what the case created, never an exact count of a list
+  or the exact entries of a menu that a setting can change.
+- A profile preference it changes is restored by the `preferences` fixture.
+
+Like `@preprod`, add `@functional` to individual reviewed cases or parameter
+rows only.
 
 ### Reviewing a case for `@preprod`
 

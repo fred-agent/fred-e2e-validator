@@ -17,7 +17,7 @@ version the project runs.
 `baseURL`, `locale: "en-US"`,
 `globalSetup: "./e2e-framework/fixtures/global-setup.ts"` and one project,
 built from the `browser` of `env-config.json` with its device descriptor
-and `excludeTags` as its `grepInvert`
+`includeTags` as its `grep` and `excludeTags` as its `grepInvert`
 ([test configuration](https://playwright.dev/docs/test-configuration),
 [projects](https://playwright.dev/docs/test-projects)).
 
@@ -379,7 +379,11 @@ what the tests created.
   rejected, and the chart renders the file of each release.
   `fredBaseUrl()` in `config/settings.ts` is the one reader of Fred's
   address, its origin, for `playwright.config.ts` and the service.
-  `excludeTags` is the project's `grepInvert`
+  `includeTags` is the project's `grep`
+  ([grep](https://playwright.dev/docs/api/class-testproject#test-project-grep)):
+  when it holds tags, only the cases carrying one of them are selected, and a
+  command-line `--grep` narrows that selection. `excludeTags` is the
+  project's `grepInvert`
   ([grepInvert](https://playwright.dev/docs/api/class-testproject#test-project-grep-invert)),
   and a command-line `--grep-invert` adds to it. A profile excluding
   `@multi-user` and a run selecting `@preprod` together select the cases

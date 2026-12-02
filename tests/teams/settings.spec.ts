@@ -63,7 +63,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("The team's settings show the team's own name", () => {
     test(
       "A team admin sees the team's name in its settings",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step('admin opens the settings section "Settings" of the team', () =>
           admin.flows.openTeamSettings(team, "Settings"));

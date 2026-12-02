@@ -6,6 +6,7 @@ envConfig:
   testTimeout: 120000
   expectTimeout: 15000
   factoryFixtureTimeout: 120000
+  includeTags: []
   excludeTags: []
 
 accounts:

@@ -41,6 +41,7 @@ function anyTag(tags: readonly string[]): RegExp | undefined {
   const escaped = tags.map((tag) => tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return new RegExp(`(^|\\s)(${escaped.join("|")})(\\s|$)`);
 }
+const grep = anyTag(envConfig.includeTags);
 const grepInvert = anyTag(envConfig.excludeTags);
 
 /**
@@ -136,6 +137,7 @@ export default defineConfig({
         ...devices[DEVICES[envConfig.browser]],
         ...(envConfig.browser === "msedge" ? { channel: "msedge" } : {}),
       },
+      ...(grep ? { grep } : {}),
       ...(grepInvert ? { grepInvert } : {}),
     },
   ],

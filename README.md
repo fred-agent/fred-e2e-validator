@@ -89,19 +89,21 @@ tests. The committed file:
   "testTimeout": 120000,
   "expectTimeout": 15000,
   "factoryFixtureTimeout": 120000,
+  "includeTags": [],
   "excludeTags": []
 }
 ```
 
-| Key                     | Sets                                                                      |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `fredBaseUrl`           | The address of the Fred test environment, an http or https origin         |
-| `workers`               | The number of workers, and so of account sets                             |
-| `browser`               | `msedge` (default), `chromium`, `firefox` or `webkit`                     |
-| `testTimeout`           | The test timeout, in milliseconds                                         |
-| `expectTimeout`         | The timeout of a web-first assertion and of an action, in milliseconds    |
-| `factoryFixtureTimeout` | The timeout of each factory fixture's setup and teardown, in milliseconds |
-| `excludeTags`           | The tags whose tests this environment leaves out, such as `@model`        |
+| Key                     | Sets                                                                       |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `fredBaseUrl`           | The address of the Fred test environment, an http or https origin          |
+| `workers`               | The number of workers, and so of account sets                              |
+| `browser`               | `msedge` (default), `chromium`, `firefox` or `webkit`                      |
+| `testTimeout`           | The test timeout, in milliseconds                                          |
+| `expectTimeout`         | The timeout of a web-first assertion and of an action, in milliseconds     |
+| `factoryFixtureTimeout` | The timeout of each factory fixture's setup and teardown, in milliseconds  |
+| `includeTags`           | The tags this environment runs only, such as `@functional`; empty runs all |
+| `excludeTags`           | The tags whose tests this environment leaves out, such as `@model`         |
 
 Every key is required. An unknown key, a `fredBaseUrl` that is not an http
 or https address, and a `fredBaseUrl` with a user name, a password, a path
@@ -229,6 +231,19 @@ of each test file, so `documents/upload` matches
 as a `tests/documents/upload-limits.spec.ts`. `--grep` selects tags and
 `--workers` sets one run's workers. The list loads the tests without a Fred
 and without `.env`.
+
+### Functional suite
+
+On a shared pre-production environment, set `"includeTags": ["@functional"]`
+in that environment's `env-config.json`. The project's `grep` then selects
+only the functional cases: those that create, use and remove their own
+resources with the dedicated accounts, and that neither read nor change the
+platform's settings in the technical console. A command-line `--grep` narrows
+this selection further and cannot widen it. Preview the selection:
+
+```bash
+npx playwright test --list --reporter=list
+```
 
 ### Shared canary
 
