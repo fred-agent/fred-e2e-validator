@@ -13,7 +13,12 @@ import {
   type EnvConfig,
 } from "../config/settings.ts";
 import { loadTestData, type TestData } from "../config/test-data.ts";
-import { PAGE_AT_FAILURE, REMOVAL_FAILED } from "../reporting/run-log.ts";
+import {
+  LEFTOVER,
+  PAGE_AT_FAILURE,
+  REMOVAL_FAILED,
+  type Leftover,
+} from "../reporting/run-log.ts";
 import { Agents, type Agent } from "./agents.ts";
 import { Folders } from "./folders.ts";
 import { Preferences } from "./preferences.ts";
@@ -123,7 +128,8 @@ function firstLine(error: unknown): string {
  * timeout covers its setup and its teardown, so the time left is the timeout
  * less the setup's duration and the time since the teardown started. A
  * removal past its limit does not go on. A failed removal's page is
- * attached. Then one error names every failed removal.
+ * attached, and so is what it left behind, for the leftovers report. Then
+ * one error names every failed removal.
  */
 async function removeEach(
   listRemovals: () => readonly Removal[],
@@ -134,6 +140,18 @@ async function removeEach(
   const deadline =
     performance.now() + FACTORY_FIXTURE_TIMEOUT - setupMs - REMOVAL_MARGIN_MS;
   const failed: string[] = [];
+  const leave = async (removal: Removal, error: string): Promise<void> => {
+    failed.push(`${removal.title}: ${error}`);
+    const leftover: Leftover = {
+      removal: removal.title,
+      account: removal.account,
+      error,
+    };
+    await testInfo.attach(LEFTOVER, {
+      body: JSON.stringify(leftover),
+      contentType: "application/json",
+    });
+  };
   await users.closeUsers(testInfo.status);
   const removals = listRemovals();
   for (const [index, removal] of removals.entries()) {
@@ -141,9 +159,7 @@ async function removeEach(
       (deadline - performance.now()) / (removals.length - index),
     );
     if (limit <= 0) {
-      failed.push(
-        `${removal.title}: the factory fixture's timeout left no time for it`,
-      );
+      await leave(removal, "the factory fixture's timeout left no time for it");
       continue;
     }
     let opened: RemovalUser | undefined;
@@ -166,7 +182,7 @@ async function removeEach(
       );
     } catch (error) {
       over = true;
-      failed.push(`${removal.title}: ${firstLine(error)}`);
+      await leave(removal, firstLine(error));
       if (!opened) shown = "a page that did not finish opening";
       else if (settled) shown = await opened.describePage();
       else shown = "a page closed at the removal deadline";

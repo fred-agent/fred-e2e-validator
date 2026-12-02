@@ -1,6 +1,6 @@
 // Loading the configuration is sufficient for test discovery. Global setup
 // checks the accounts before a run.
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   defineConfig,
   devices,
@@ -13,7 +13,9 @@ import {
   type Browser,
 } from "./e2e-framework/config/settings.ts";
 import type { RunLogOptions } from "./e2e-framework/reporting/run-log-reporter.ts";
+import type { LeftoversOptions } from "./e2e-framework/reporting/leftovers.ts";
 import {
+  LEFTOVERS_REPORTER,
   RUN_LOG_REPORTER,
   STEP_REPORTER,
   ZEPHYR_CSV_REPORTER,
@@ -73,6 +75,17 @@ const html: ReporterDescription = [
   "html",
   { open: "never", noSnippets: true, noCopyPrompt: true },
 ];
+/** What the removals left behind, beside the run's log, or else the Zephyr files. */
+const leftovers: ReporterDescription = [
+  LEFTOVERS_REPORTER,
+  {
+    outputFile: join(
+      process.env.RUN_LOG_FILE ? dirname(process.env.RUN_LOG_FILE) : zephyrDir,
+      "leftovers.json",
+    ),
+  } satisfies LeftoversOptions,
+];
+
 const reporter: ReporterDescription[] = progressFile
   ? [
       [
@@ -83,6 +96,7 @@ const reporter: ReporterDescription[] = progressFile
         } satisfies RunLogOptions,
       ],
       html,
+      leftovers,
     ]
   : [
       ["list"],
@@ -101,6 +115,7 @@ const reporter: ReporterDescription[] = progressFile
           stripANSIControlSequences: true,
         },
       ],
+      leftovers,
     ];
 
 export default defineConfig({

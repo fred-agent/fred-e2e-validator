@@ -2,7 +2,8 @@
 // test file, the test's columns repeated on each row, so an import that
 // groups rows by a change of test name reads one test case per test, with
 // its steps and results. A test without steps has one row. The account
-// fields stay hidden, as in the HTML report.
+// fields stay hidden, as in the HTML report. A last test, "Cleanup", passes
+// when every removal succeeded and fails with one step per thing left behind.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { stripVTControlCharacters } from "node:util";
@@ -13,6 +14,7 @@ import type {
   TestResult,
   TestStep,
 } from "@playwright/test/reporter";
+import { describeLeftovers, leftoversOf } from "./leftovers.ts";
 import { privateAccountFields } from "./step-report.ts";
 
 export type ZephyrCsvOptions = Readonly<{ outputFile: string }>;
@@ -60,6 +62,9 @@ function stepResult(step: TestStep): string {
 
 type Entry = Readonly<{ test: TestCase; result: TestResult }>;
 
+/** The name of the test that reports what the removals left behind. */
+export const CLEANUP_TEST = "Every resource the tests created is removed";
+
 export default class ZephyrCsv implements Reporter {
   private readonly outputFile: string;
   private readonly hiddenFields = privateAccountFields();
@@ -67,6 +72,7 @@ export default class ZephyrCsv implements Reporter {
   private readonly entries = new Map<string, Entry>();
   private testDir = "";
   private environment = "";
+  private startTime = new Date();
 
   constructor(options: ZephyrCsvOptions) {
     this.outputFile = options.outputFile;
@@ -77,6 +83,7 @@ export default class ZephyrCsv implements Reporter {
   }
 
   onBegin(config: FullConfig): void {
+    this.startTime = new Date();
     const project = config.projects[0];
     this.testDir = project?.testDir ?? config.rootDir;
     const baseURL = project?.use.baseURL;
@@ -95,9 +102,10 @@ export default class ZephyrCsv implements Reporter {
     );
     const lines = [
       COLUMNS.join(","),
-      ...entries
-        .flatMap((entry) => this.rows(entry))
-        .map((row) => COLUMNS.map((column) => csvField(row[column])).join(",")),
+      ...[
+        ...entries.flatMap((entry) => this.rows(entry)),
+        ...this.cleanup(),
+      ].map((row) => COLUMNS.map((column) => csvField(row[column])).join(",")),
     ];
     mkdirSync(dirname(this.outputFile), { recursive: true });
     // The byte order mark lets Excel and the import read UTF-8.
@@ -108,6 +116,31 @@ export default class ZephyrCsv implements Reporter {
     let clean = stripVTControlCharacters(text);
     for (const field of this.hiddenFields) clean = clean.replaceAll(field, "…");
     return clean.trim();
+  }
+
+  /** The rows of the "Cleanup" test: one per thing left behind, or one passing row. */
+  private cleanup(): Row[] {
+    const leftovers = [...this.entries.values()].flatMap(({ result }) =>
+      leftoversOf(result),
+    );
+    const testColumns: Omit<Row, "Step" | "Step Result"> = {
+      Name: CLEANUP_TEST,
+      Description: "Cleanup",
+      Folder: "/cleanup",
+      Labels: "cleanup",
+      "Test Status": leftovers.length > 0 ? "Fail" : "Pass",
+      "Executed On": this.startTime.toISOString(),
+      "Duration (s)": "0.0",
+      Environment: this.environment,
+      Comment: this.redact(describeLeftovers(leftovers)),
+    };
+    if (leftovers.length === 0)
+      return [{ ...testColumns, Step: "", "Step Result": "" }];
+    return leftovers.map((item) => ({
+      ...testColumns,
+      Step: this.redact(item.removal),
+      "Step Result": "Fail",
+    }));
   }
 
   private rows({ test, result }: Entry): Row[] {

@@ -317,10 +317,18 @@ A run from the command line also writes the files for Zephyr (Jira) to
   columns repeated on each row (`Name`, `Description`, `Folder`, `Labels`,
   `Test Status`, `Executed On`, `Duration (s)`, `Environment`, `Comment`),
   then `Step` and `Step Result`. UTF-8 with a byte order mark, comma
-  separated. Import it grouping rows by a change of `Name`.
+  separated. Import it grouping rows by a change of `Name`. A last test,
+  `Every resource the tests created is removed` (folder `/cleanup`), passes
+  when every removal succeeded, and otherwise fails with one step per
+  thing left behind.
 - `junit.xml`: Playwright's JUnit report, for importing the results.
+- `leftovers.json`: what the removals left behind, each with its test, the
+  removal's title, the account and the error; `{"leftovers": []}` when
+  everything was removed. A run from the run page writes it beside the run's
+  log. When it is not empty, the terminal names the file at the end of the
+  run, and the tests whose removals failed have failed.
 
-Both hide the account fields as the HTML report does.
+They hide the account fields as the HTML report does.
 Keep generated reports, including `docker-out/`, out of Git and issue
 attachments. Raw diagnostic captures such as browser traces can contain
 credentials, session cookies and page contents.

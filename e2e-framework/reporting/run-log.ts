@@ -38,6 +38,19 @@ export type RunProgress = Readonly<{
 /** The attachment that records what a page showed when a test or a removal failed. */
 export const PAGE_AT_FAILURE = "page at failure";
 
+/** The attachment that records one thing a removal left behind, as a JSON `Leftover`. */
+export const LEFTOVER = "leftover";
+
+/** One thing a factory fixture's removal left behind. */
+export type Leftover = Readonly<{
+  /** The removal's step title, which names the thing, such as `Delete the team "e2e settings …"`. */
+  removal: string;
+  /** The account whose storage state opened the removal. */
+  account: string;
+  /** Why the removal failed, in one line. */
+  error: string;
+}>;
+
 /** The first line of the error that names a factory fixture's failed removals. */
 export const REMOVAL_FAILED = "These removals failed:";
 

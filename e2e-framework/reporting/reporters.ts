@@ -9,6 +9,8 @@ export const RUN_LOG_REPORTER = join(
 
 export const ZEPHYR_CSV_REPORTER = join(import.meta.dirname, "zephyr-csv.ts");
 
+export const LEFTOVERS_REPORTER = join(import.meta.dirname, "leftovers.ts");
+
 // The Zephyr files read each test's result once it has ended and the step
 // filter has redacted it, as the HTML report does.
 const REPORTERS_AFTER_FILTER = new Set([
@@ -16,6 +18,7 @@ const REPORTERS_AFTER_FILTER = new Set([
   "html",
   RUN_LOG_REPORTER,
   ZEPHYR_CSV_REPORTER,
+  LEFTOVERS_REPORTER,
   "junit",
 ]);
 

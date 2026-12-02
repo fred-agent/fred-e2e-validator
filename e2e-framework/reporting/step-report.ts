@@ -8,7 +8,7 @@ import type {
 } from "@playwright/test/reporter";
 import { isAccountVariable } from "../config/accounts.ts";
 import { failureCause } from "./failure-summary.ts";
-import { PAGE_AT_FAILURE } from "./run-log.ts";
+import { LEFTOVER, PAGE_AT_FAILURE } from "./run-log.ts";
 
 function errorMessage(error: TestError): string {
   return (
@@ -122,15 +122,17 @@ export default class StepReport implements Reporter {
     }
     result.stdout = [];
     result.stderr = [];
+    // Only the support code's text attachments stay, redacted.
+    const kept: Readonly<Record<string, string>> = {
+      [PAGE_AT_FAILURE]: "text/plain",
+      [LEFTOVER]: "application/json",
+    };
     result.attachments = result.attachments.flatMap((item) =>
-      item.name === PAGE_AT_FAILURE &&
-      item.contentType === "text/plain" &&
-      item.body &&
-      !item.path
+      kept[item.name] === item.contentType && item.body && !item.path
         ? [
             {
-              name: PAGE_AT_FAILURE,
-              contentType: "text/plain",
+              name: item.name,
+              contentType: item.contentType,
               body: Buffer.from(this.redact(item.body.toString("utf8"))),
             },
           ]

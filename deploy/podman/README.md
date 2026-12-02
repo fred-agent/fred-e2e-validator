@@ -255,6 +255,7 @@ platform that offers a single theme hides the "UI theme" select: add
 | --------------------------------- | ------------------------------------------------------------------- |
 | `reports/zephyr/zephyr-tests.csv` | Zephyr's test import: one row per step, rows grouped by `Name`      |
 | `reports/zephyr/junit.xml`        | Zephyr's import of execution results                                |
+| `reports/zephyr/leftovers.json`   | What the tests could not remove; empty when everything was removed  |
 | `reports/html/index.html`         | The step report: copy the folder to a workstation and open the file |
 
 Each run replaces the reports of the previous one: copy `reports/` first to
