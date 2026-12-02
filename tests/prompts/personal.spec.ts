@@ -9,7 +9,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
   test.describe("A member creates prompts in their personal space", () => {
     test(
       'A member sees "Create prompt" in the personal space',
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, testData }) => {
         await test.step("member opens the prompts of the test space and reloads them", async () => {
           await member.flows.openSpaceSection(testData.space, "Prompts");
@@ -24,7 +24,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
   test.describe("A prompt needs content before it can be created", () => {
     test(
       "A member cannot create an empty prompt",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, testData }) => {
         await test.step("member opens the prompts of the test space and reloads them", async () => {
           await member.flows.openSpaceSection(testData.space, "Prompts");
@@ -39,7 +39,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
   test.describe("A member creates, edits and deletes their prompts", () => {
     test(
       "A created prompt is listed",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, prompts, testData }) => {
         const prompt =
           await test.step("member creates a prompt in the test space", () =>
@@ -53,7 +53,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
 
     test(
       "An edited prompt shows its new text",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, prompts, testData }) => {
         const prompt =
           await test.step("member creates a prompt in the test space", () =>
@@ -72,7 +72,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
 
     test(
       "A deleted prompt is no longer listed",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, prompts, testData }) => {
         const prompt =
           await test.step("member creates a prompt in the test space", () =>
@@ -90,7 +90,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
   test.describe("A member duplicates their prompts", () => {
     test(
       "A duplicate holds the whole text without a command, which stays with the original",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, prompts, testData }) => {
         // Longer than a card shows, with its own ending; it starts with a word.
         const text =
@@ -121,7 +121,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
   test.describe("A member finds prompts by search and by favorites", () => {
     test(
       "A search lists only the matching prompt",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, prompts, testData }) => {
         const found =
           await test.step("member creates a prompt in the test space", () =>
@@ -138,7 +138,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
 
     test(
       "The favorites filter lists only the prompts marked as favorite",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, prompts, testData }) => {
         const favorite =
           await test.step("member creates a prompt in the test space", () =>
@@ -159,7 +159,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
   test.describe("Favorites belong to each user", { tag: "@team" }, () => {
     test(
       "A second user does not see the first user's favorite",
-      { tag: ["@preprod", "@multi-user"] },
+      { tag: ["@preprod", "@multi-user", "@functional"] },
       async ({ admin, secondUser, teams, prompts }) => {
         const team =
           await test.step("admin creates a team with secondUser as a member, in which admin also holds the Editor role", () =>
@@ -183,7 +183,7 @@ test.describe("Personal prompts", { tag: "@prompt" }, () => {
   test.describe("A prompt's command follows the command rules", () => {
     test(
       "A command that another prompt carries is refused",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, prompts, testData }) => {
         const prompt =
           await test.step("member creates a prompt with a command in the test space", () =>

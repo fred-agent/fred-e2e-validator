@@ -8,7 +8,7 @@ test.describe("Resource views", { tag: "@resource" }, () => {
   test.describe("A member reviews the files of a space", () => {
     test(
       "The statistics of the space show files by type",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         const folder =
           await test.step("member creates a folder in the test space", () =>
@@ -26,7 +26,7 @@ test.describe("Resource views", { tag: "@resource" }, () => {
 
     test(
       "A member sees the imports of the space",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, testData }) => {
         await test.step("member opens the resources of the test space as a member", () =>
           member.flows.openResourcesAsMember(testData.space));
@@ -39,7 +39,7 @@ test.describe("Resource views", { tag: "@resource" }, () => {
 
     test(
       'A member sees "Refresh this view" on the resources page',
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, testData }) => {
         await test.step("member opens the resources of the test space as a member", () =>
           member.flows.openResourcesAsMember(testData.space));

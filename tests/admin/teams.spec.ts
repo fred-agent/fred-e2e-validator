@@ -12,7 +12,7 @@ test.describe("Team administration", { tag: "@admin" }, () => {
   test.describe("The technical console opens on Teams for a platform admin", () => {
     test(
       "A platform admin who opens the console sees the Teams section",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step("admin opens the technical console from the main navigation", () =>
           admin.pages.adminConsole.open());
@@ -42,7 +42,7 @@ test.describe("Team administration", { tag: "@admin" }, () => {
   test.describe("A team name is unique", () => {
     test(
       "A second team with an existing name is refused",
-      { tag: ["@team", "@preprod"] },
+      { tag: ["@team", "@preprod", "@functional"] },
       async ({ admin, teams }) => {
         const team = await test.step("admin creates a team", () =>
           teams.create("name"));
@@ -75,7 +75,7 @@ test.describe("Team administration", { tag: "@admin" }, () => {
   test.describe("A team is created with the administrators the platform admin names", () => {
     test(
       "A team created for another user is administered by that user",
-      { tag: ["@team", "@preprod", "@multi-user"] },
+      { tag: ["@team", "@preprod", "@multi-user", "@functional"] },
       async ({ teams, secondUser }) => {
         const team =
           await test.step("admin creates a team with secondUser as one of its admins", () =>

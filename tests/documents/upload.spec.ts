@@ -17,7 +17,7 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
   test.describe("A member adds files to a folder of a space they can edit", () => {
     test(
       "A file stored without processing is listed as pending",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step('member uploads "e2e-sample.txt" into the folder without processing', async () => {
           await member.flows.openFolder(folder);
@@ -32,7 +32,7 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
   test.describe("A file uploaded with processing is processed", () => {
     test(
       'A text file is listed as "Done"',
-      { tag: ["@model", "@preprod"] },
+      { tag: ["@model", "@preprod", "@functional"] },
       async ({ member }) => {
         test.setTimeout(PROCESSING_TIMEOUT + 120_000);
         await test.step('member uploads "e2e-sample.txt" into the folder with processing and waits until Fred ends its processing', async () => {
@@ -48,7 +48,7 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
   test.describe("A file name that exists asks what to do", () => {
     test(
       "Replace keeps the new file",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step('member uploads "e2e-sample.txt" into the folder without processing', async () => {
           await member.flows.openFolder(folder);
@@ -66,25 +66,29 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
       },
     );
 
-    test("Skip keeps the old file", { tag: "@preprod" }, async ({ member }) => {
-      await test.step('member uploads "e2e-sample.txt" into the folder without processing', async () => {
-        await member.flows.openFolder(folder);
-        await member.pages.resources.upload("e2e-sample.txt", "Upload only");
-      });
-      await test.step('member uploads a changed "e2e-sample.txt" into the folder and chooses "Skip" for "e2e-sample.txt"', () =>
-        member.pages.resources.uploadChanged(["e2e-sample.txt"], "Skip"));
-      await test.step('member opens the folder again and sees only the old "e2e-sample.txt"', async () => {
-        await member.flows.openFolder(folder);
-        await member.pages.resources.expectOnlyVersion(
-          ["e2e-sample.txt"],
-          "original",
-        );
-      });
-    });
+    test(
+      "Skip keeps the old file",
+      { tag: ["@preprod", "@functional"] },
+      async ({ member }) => {
+        await test.step('member uploads "e2e-sample.txt" into the folder without processing', async () => {
+          await member.flows.openFolder(folder);
+          await member.pages.resources.upload("e2e-sample.txt", "Upload only");
+        });
+        await test.step('member uploads a changed "e2e-sample.txt" into the folder and chooses "Skip" for "e2e-sample.txt"', () =>
+          member.pages.resources.uploadChanged(["e2e-sample.txt"], "Skip"));
+        await test.step('member opens the folder again and sees only the old "e2e-sample.txt"', async () => {
+          await member.flows.openFolder(folder);
+          await member.pages.resources.expectOnlyVersion(
+            ["e2e-sample.txt"],
+            "original",
+          );
+        });
+      },
+    );
 
     test(
       "Replace all keeps every new file",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step('member uploads "e2e-sample.txt" and "e2e-table.csv" into the folder without processing', async () => {
           await member.flows.openFolder(folder);
@@ -108,7 +112,7 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
 
     test(
       "Skip all keeps every old file",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step('member uploads "e2e-sample.txt" and "e2e-table.csv" into the folder without processing', async () => {
           await member.flows.openFolder(folder);
@@ -134,7 +138,7 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
   test.describe("Files are uploaded into a folder", () => {
     test(
       "A file dropped outside a folder is refused",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, testData }) => {
         await test.step("member opens the resources of the test space", () =>
           member.flows.openResources(testData.space));
@@ -149,7 +153,7 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
   test.describe("A new file uploaded without processing waits to be processed", () => {
     test(
       'A new file uploaded without processing is marked "Pending"',
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step('member uploads "e2e-sample.txt" into the folder without processing', async () => {
           await member.flows.openFolder(folder);

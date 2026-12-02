@@ -6,7 +6,7 @@ test.describe("Sign-in", { tag: ["@account", "@smoke"] }, () => {
   test.describe("A signed-in user lands on the home page", () => {
     test(
       "A member signs in and sees the home page",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ visitor }) => {
         await test.step("visitor signs in as member", () =>
           visitor.signIn("member"));
@@ -23,7 +23,7 @@ test.describe("Sign-in pages", { tag: "@account" }, () => {
   test.describe("The identity provider's pages show in the language of the tests' browser", () => {
     test(
       "Every sign-in page is in English",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ visitor, accounts }) => {
         await test.step("visitor loads the home page and is sent to the sign-in pages", async () => {
           await visitor.pages.home.open();

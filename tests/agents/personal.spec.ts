@@ -9,7 +9,7 @@ test.describe("Personal agents", { tag: "@agent" }, () => {
   test.describe("A duplicate is an agent of its own", () => {
     test(
       "A duplicate starts with the original's description and keeps its own after an edit",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, agents, testData }) => {
         const original = "Written for the original agent.";
         const edited = "Written for the duplicate agent.";
@@ -47,7 +47,7 @@ test.describe("Personal agents", { tag: "@agent" }, () => {
     () => {
       test(
         'A new conversation with a personal agent lists a new personal prompt in "Prompt library"',
-        { tag: "@preprod" },
+        { tag: ["@preprod", "@functional"] },
         async ({ member, personalAgent, prompts, testData }) => {
           const agent =
             await test.step("member creates an agent in the test space", () =>

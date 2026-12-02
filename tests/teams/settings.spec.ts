@@ -17,11 +17,11 @@ test.describe("Team settings", { tag: "@team" }, () => {
 
   test.describe("A team admin reaches every section of the team's settings", () => {
     for (const [section, tags] of [
-      ["Members", ["@preprod"]],
-      ["Settings", ["@preprod"]],
-      ["Activity", ["@preprod"]],
+      ["Members", ["@preprod", "@functional"]],
+      ["Settings", ["@preprod", "@functional"]],
+      ["Activity", ["@preprod", "@functional"]],
       ["Analytics", ["@preprod", "@kpi-store"]],
-      ["Models", ["@model", "@preprod"]],
+      ["Models", ["@model", "@preprod", "@functional"]],
     ] as const) {
       test(
         `A team admin sees the settings section "${section}"`,
@@ -39,7 +39,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("A team admin sees the tools to manage members", () => {
     test(
       "A team admin sees a search of the team's members",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step("admin opens the members of the team", () =>
           admin.flows.openTeamMembers(team));
@@ -50,7 +50,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
 
     test(
       "A team admin sees invitation by link",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step("admin opens the members of the team", () =>
           admin.flows.openTeamMembers(team));
@@ -96,7 +96,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("A platform admin manages a team from the console", () => {
     test(
       "A platform admin sees a team's name in its edit form",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step('admin opens the console section "Teams"', () =>
           admin.flows.openConsoleSection("Teams"));
@@ -107,7 +107,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
 
     test(
       "A platform admin sees the invite links of a team",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step('admin opens the console section "Teams"', () =>
           admin.flows.openConsoleSection("Teams"));
@@ -120,7 +120,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("A platform admin edits a team from the console", () => {
     test(
       "A team renamed in the console is listed under its new name",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin, teams }) => {
         const renamed =
           await test.step('admin opens the console section "Teams" and renames the team in its edit form', () =>
@@ -139,7 +139,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("The console's invitation links let people join the team", () => {
     test(
       "A user who follows one of the console's invitation links joins the team",
-      { tag: ["@preprod", "@multi-user"] },
+      { tag: ["@preprod", "@multi-user", "@functional"] },
       async ({ admin, secondUser }) => {
         const link =
           await test.step('admin opens the console section "Teams", turns on the link access of the team and creates an invitation link of the team', async () => {
@@ -160,7 +160,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("A revoked invitation link of the console no longer lets people join the team", () => {
     test(
       "A user who follows a revoked invitation link does not join the team",
-      { tag: ["@preprod", "@multi-user"] },
+      { tag: ["@preprod", "@multi-user", "@functional"] },
       async ({ admin, secondUser }) => {
         const link =
           await test.step('admin opens the console section "Teams", turns on the link access of the team and creates an invitation link of the team', async () => {
@@ -181,7 +181,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("Turning a team's link access off suspends the console's invitation links", () => {
     test(
       "An invitation link of a team without link access no longer works",
-      { tag: ["@preprod", "@multi-user"] },
+      { tag: ["@preprod", "@multi-user", "@functional"] },
       async ({ admin, secondUser }) => {
         const link =
           await test.step('admin opens the console section "Teams", turns on the link access of the team and creates an invitation link of the team', async () => {
@@ -222,7 +222,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("A team's description follows length rules", () => {
     test(
       "A description that is too long is refused",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step('admin opens the settings section "Settings" of the team', () =>
           admin.flows.openTeamSettings(team, "Settings"));
@@ -237,7 +237,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("A team's description is saved apart from its name", () => {
     test(
       "Saving the description keeps a name typed but not yet saved",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step('admin opens the settings section "Settings" of the team', () =>
           admin.flows.openTeamSettings(team, "Settings"));
@@ -277,7 +277,7 @@ test.describe("Team settings", { tag: "@team" }, () => {
   test.describe("A team keeps its default model", { tag: "@model" }, () => {
     test(
       "The default model cannot be turned off",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step('admin opens the settings section "Models" of the team', () =>
           admin.flows.openTeamSettings(team, "Models"));

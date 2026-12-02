@@ -15,7 +15,7 @@ test.describe("Team space pages", { tag: ["@space", "@team"] }, () => {
   test.describe("An editor creates prompts in a team space", () => {
     test(
       'An editor sees "Create prompt" in the team\'s prompts',
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step("admin opens the prompts of the team and reloads them", async () => {
           await admin.flows.openSpaceSection(team, "Prompts");
@@ -28,7 +28,7 @@ test.describe("Team space pages", { tag: ["@space", "@team"] }, () => {
 
     test(
       "An editor opens the team's category manager",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ admin }) => {
         await test.step("admin opens the prompts of the team", () =>
           admin.flows.openSpaceSection(team, "Prompts"));

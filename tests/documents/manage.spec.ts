@@ -13,7 +13,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
   test.describe("A member organises documents in folders", () => {
     test(
       "A new folder is listed in the space",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         const folder =
           await test.step("member creates a folder in the test space", () =>
@@ -27,7 +27,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
 
     test(
       "A deleted folder is no longer listed",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         const keptFolder =
           await test.step("member creates a folder in the test space", () =>
@@ -52,7 +52,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
     () => {
       test(
         'A CSV file is listed as "Done"',
-        { tag: "@preprod" },
+        { tag: ["@preprod", "@functional"] },
         async ({ member, folders, testData }) => {
           test.setTimeout(PROCESSING_TIMEOUT + 120_000);
           const folder =
@@ -75,7 +75,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
     () => {
       test(
         "The preview of a processed CSV file shows its content",
-        { tag: "@preprod" },
+        { tag: ["@preprod", "@functional"] },
         async ({ member, folders, testData }) => {
           test.setTimeout(PROCESSING_TIMEOUT + 120_000);
           const folder =
@@ -103,7 +103,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
     () => {
       test(
         'A pending CSV file processed from its row reaches "Done" and shows its content',
-        { tag: "@preprod" },
+        { tag: ["@preprod", "@functional"] },
         async ({ member, folders, testData }) => {
           test.setTimeout(PROCESSING_TIMEOUT + 120_000);
           const folder =
@@ -149,7 +149,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
 
     test(
       "A search lists only the matching document",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step('member opens the folder and searches it for table, part of the name "e2e-table.csv"', async () => {
           await member.flows.openFolder(folder);
@@ -162,7 +162,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
 
     test(
       "A cleared search lists every document of the folder again",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step('member opens the folder and searches it for table, part of the name "e2e-table.csv"', async () => {
           await member.flows.openFolder(folder);
@@ -184,7 +184,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
   test.describe("A document downloads under its own name", () => {
     test(
       "The download has the document's name",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         const folder =
           await test.step("member creates a folder in the test space", () =>
@@ -208,7 +208,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
   test.describe("Renaming a document keeps its extension", () => {
     test(
       "A renamed document is listed under its new name",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         const folder =
           await test.step("member creates a folder in the test space", () =>
@@ -235,7 +235,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
   test.describe("A member removes a document from a folder", () => {
     test(
       "A removed document is no longer listed",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         const folder =
           await test.step("member creates a folder in the test space", () =>
@@ -259,7 +259,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
   test.describe("A member leaves a document out of search and includes it again", () => {
     test(
       'A document excluded from search is marked "Excluded from search"',
-      { tag: ["@model", "@preprod"] },
+      { tag: ["@model", "@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         test.setTimeout(PROCESSING_TIMEOUT + 120_000);
         const folder =
@@ -282,7 +282,7 @@ test.describe("Managing documents", { tag: "@document" }, () => {
 
     test(
       "A document included in search again loses the mark",
-      { tag: ["@model", "@preprod"] },
+      { tag: ["@model", "@preprod", "@functional"] },
       async ({ member, folders, testData }) => {
         test.setTimeout(PROCESSING_TIMEOUT + 120_000);
         const folder =

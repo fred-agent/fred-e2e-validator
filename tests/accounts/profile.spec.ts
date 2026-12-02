@@ -8,7 +8,7 @@ test.describe("Profile", { tag: "@account" }, () => {
   test.describe("A signed-in user reaches their profile from the account menu", () => {
     test(
       "A member sees their own email in their profile",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step("member opens their profile from the account menu", () =>
           member.flows.openProfile());
@@ -21,7 +21,7 @@ test.describe("Profile", { tag: "@account" }, () => {
   test.describe("Leaving the profile returns to the page it was opened from", () => {
     test(
       "A member who leaves their profile sees the home page",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step("member opens their profile from the account menu of the home page", () =>
           member.flows.openProfile());
@@ -34,7 +34,7 @@ test.describe("Profile", { tag: "@account" }, () => {
 
     test(
       "A member who leaves their profile opened from the prompts sees the same prompts again",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, testData }) => {
         const address =
           await test.step("member opens the prompts of the test space and remembers their address", async () => {
@@ -69,7 +69,7 @@ test.describe("Profile", { tag: "@account" }, () => {
 
     test(
       "A member sees the mode and language settings",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member }) => {
         await test.step("member opens their profile from the account menu", () =>
           member.flows.openProfile());
@@ -84,7 +84,7 @@ test.describe("Profile", { tag: "@account" }, () => {
   test.describe("The interface follows the language a user chooses", () => {
     test(
       "A member who chooses French sees Fred in French",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, preferences }) => {
         await test.step('member chooses the language "French" in their profile and leaves it', () =>
           preferences.chooseLanguage(member, "French"));
@@ -113,7 +113,7 @@ test.describe("Profile", { tag: "@account" }, () => {
 
     test(
       "A chosen mode is kept after the page is opened again",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, preferences }) => {
         const mode =
           await test.step("member chooses another mode in their profile and leaves it", () =>
@@ -129,7 +129,7 @@ test.describe("Profile", { tag: "@account" }, () => {
   test.describe("A user manages their profile picture", () => {
     test(
       "An imported picture replaces the initials",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, preferences }) => {
         await test.step('member imports the profile picture "e2e-picture.png" in their profile and leaves it', () =>
           preferences.importPicture(member, "e2e-picture.png"));
@@ -142,7 +142,7 @@ test.describe("Profile", { tag: "@account" }, () => {
 
     test(
       "A deleted picture gives way to the initials",
-      { tag: "@preprod" },
+      { tag: ["@preprod", "@functional"] },
       async ({ member, preferences }) => {
         await test.step('member imports the profile picture "e2e-picture.png" in their profile and leaves it', () =>
           preferences.importPicture(member, "e2e-picture.png"));
