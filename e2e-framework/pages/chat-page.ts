@@ -15,14 +15,18 @@ const PANEL_NAMES: Readonly<Record<ChatPanel, string>> = {
   Debug: "Debug",
 };
 
-/** The address of a conversation with a team's agent. */
-const CONVERSATION_ADDRESS = /\/team\/[^/]+\/managed-chat\/[^/]+$/;
+/** The address of a conversation with a team's agent, before or after its first message. */
+const CONVERSATION_ADDRESS =
+  /\/team\/[^/]+\/managed-chat\/[^/?]+(\?session=[^&]+)?$/;
+
+/** How long an agent may take to answer a question, its reasoning included. */
+export const ANSWER_TIMEOUT = 180_000;
 
 /**
  * A conversation with an agent. The page object looks at what the
  * conversation offers and opens its menu and panels, which it closes
- * unchanged; it has no way to type, choose or send anything, so it never
- * sends a message, which would need a chat model.
+ * unchanged. `ask` sends a question, which needs a chat model; the cases
+ * that call it carry `@model`.
  */
 export class ChatPage {
   static readonly displayName = "Chat page";
@@ -37,6 +41,13 @@ export class ChatPage {
   // A text editor, not an input, with the command menu's combobox role: its
   // text is its content.
   private readonly composer: Locator;
+  private readonly send: Locator;
+  // The conversation's messages. An answer ends with "Copy response" once the
+  // agent has finished it; a question carries "Copy message".
+  private readonly messages: Locator;
+  private readonly answersEnded: Locator;
+  private readonly questions: Locator;
+  private readonly deleteDialog: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -47,6 +58,23 @@ export class ChatPage {
     });
     this.composer = main.getByRole("combobox", {
       name: "Ask your question, or type / for a command",
+      exact: true,
+    });
+    this.send = main.getByRole("button", { name: "Send message", exact: true });
+    this.messages = this.conversation.getByRole("log", {
+      name: "Conversation",
+      exact: true,
+    });
+    this.answersEnded = this.messages.getByRole("button", {
+      name: "Copy response",
+      exact: true,
+    });
+    this.questions = this.messages.getByRole("button", {
+      name: "Copy message",
+      exact: true,
+    });
+    this.deleteDialog = page.getByRole("alertdialog", {
+      name: "Delete this conversation?",
       exact: true,
     });
     this.chatActions = main.getByRole("button", {
@@ -126,6 +154,147 @@ export class ChatPage {
   @step
   async expectComposerEmpty(): Promise<void> {
     await expect(this.composer).toHaveText("");
+  }
+
+  /**
+   * Types a question in the composer, sends it and waits until the agent
+   * has finished its answer.
+   */
+  @step
+  async ask(question: string): Promise<void> {
+    const answered = await this.answersEnded.count();
+    await this.composer.fill(question);
+    await this.send.click();
+    await expect(
+      this.answersEnded,
+      `The agent did not finish answering within ${ANSWER_TIMEOUT / 1000} s`,
+    ).toHaveCount(answered + 1, { timeout: ANSWER_TIMEOUT });
+  }
+
+  /** Expects the conversation's first answer to hold text. */
+  @step
+  async expectAnswered(): Promise<void> {
+    await expect(this.firstAnswer().first()).toHaveText(/\S/);
+  }
+
+  /** Expects the conversation's first answer to hold a text, its reasoning aside. */
+  @step
+  async expectAnswerContains(text: string): Promise<void> {
+    await expect(
+      this.firstAnswer().filter({ hasText: text }).first(),
+    ).toBeVisible();
+  }
+
+  /**
+   * Expects the tools of the first answer to have searched the documents
+   * and found no source each time: "Searching documents" with "0 sources",
+   * and no search with a source.
+   */
+  @step
+  async expectDocumentSearchFoundNothing(): Promise<void> {
+    const answer = this.firstAnswerBlock();
+    await expect(
+      answer.getByText("Searching documents", { exact: true }).first(),
+      'The agent did not search the documents: its answer shows no "Searching documents"',
+    ).toBeVisible();
+    await expect(
+      answer.getByText("0 sources", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(answer.getByText(/^[1-9]\d* sources?$/)).toHaveCount(0);
+  }
+
+  /** The conversation's session, from the address its first message gives it. */
+  session(): string {
+    const session = new URL(this.page.url()).searchParams.get("session");
+    if (!session)
+      throw new Error(
+        "The conversation has no session: send a question first.",
+      );
+    return session;
+  }
+
+  /** Loads the page again and expects the conversation list to hold the conversation. */
+  @step
+  async reloadAndExpectListed(session: string): Promise<void> {
+    await this.page.reload();
+    await expect(this.listed(session)).toBeVisible();
+  }
+
+  /**
+   * Deletes a conversation from the conversation list: its "Delete", shown
+   * on hover, then
+   * "Delete" in the confirmation, after which the list no longer holds it.
+   */
+  @step
+  async delete(session: string): Promise<void> {
+    const entry = this.listed(session);
+    const remove = entry
+      .locator("..")
+      .getByRole("button", { name: "Delete", exact: true });
+    // "Delete" shows while the pointer is over the entry, which the list can
+    // draw again as it loads: hover until it shows.
+    await expect(async () => {
+      await entry.hover();
+      await expect(remove).toBeVisible({ timeout: 2_000 });
+    }).toPass();
+    await remove.click();
+    await this.deleteDialog
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+    await expect(this.deleteDialog).toBeHidden();
+    await expect(this.listed(session)).toHaveCount(0);
+  }
+
+  /**
+   * Loads the page again and expects the conversation list, once it shows a
+   * conversation or its empty text, not to hold the conversation. The
+   * address of a deleted conversation no longer opens it.
+   */
+  @step
+  async reloadAndExpectNotListed(session: string): Promise<void> {
+    await this.page.reload();
+    const anyConversation = this.page
+      .getByRole("link")
+      .and(this.page.locator('[href*="session="]'));
+    const noConversation = this.page.getByText(/^No conversations yet\./);
+    await expect(anyConversation.or(noConversation).first()).toBeVisible();
+    await expect(this.listed(session)).toHaveCount(0);
+  }
+
+  /** Opens "Prompt library", chooses a prompt by its name and expects its text in the composer. */
+  @step
+  async insertFromLibrary(name: string, text: string): Promise<void> {
+    const panel = this.panels["Prompt library"];
+    await this.panelToggles["Prompt library"].click();
+    await panel.getByText(name, { exact: true }).click();
+    await expect(this.composer).toContainText(text);
+  }
+
+  /**
+   * The conversation's first answer: the outermost block that holds "Copy
+   * response" and no "Copy message". `has` and `hasNot` look inside each
+   * block, so they take locators of their own.
+   */
+  private firstAnswerBlock(): Locator {
+    const button = (name: string) =>
+      this.page.getByRole("button", { name, exact: true });
+    return this.messages
+      .locator("div")
+      .filter({ has: button("Copy response") })
+      .filter({ hasNot: button("Copy message") })
+      .first();
+  }
+
+  /** The paragraphs of the first answer. The reasoning is a button, whose text is no paragraph. */
+  private firstAnswer(): Locator {
+    return this.firstAnswerBlock().getByRole("paragraph");
+  }
+
+  /** A conversation's entry in the conversation list, a link to its session. */
+  private listed(session: string): Locator {
+    return this.page
+      .getByRole("link")
+      .and(this.page.locator(`[href*="session=${session}"]`));
   }
 
   private async closePanel(panel: Locator): Promise<void> {

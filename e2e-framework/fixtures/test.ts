@@ -39,7 +39,12 @@ export type { Folder } from "./folders.ts";
 export type { Prompt } from "./prompts.ts";
 export type { TemporaryTeam } from "./teams.ts";
 export { PROCESSING_TIMEOUT } from "../pages/resources-page.ts";
-export { OFFICE_FILES, OFFICE_FILE_TEXT } from "../config/uploads.ts";
+export { ANSWER_TIMEOUT } from "../pages/chat-page.ts";
+export {
+  DOCUMENT_CODE,
+  OFFICE_FILES,
+  OFFICE_FILE_TEXT,
+} from "../config/uploads.ts";
 export { REMOVAL_FAILED };
 
 /**

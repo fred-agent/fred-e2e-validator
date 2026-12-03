@@ -10,7 +10,14 @@ import { PROJECT_ROOT } from "./environment.ts";
  * A document. The document list uses the uploaded file's original name. The
  * office files and the PDF hold the two lines of `e2e-sample.txt`.
  */
-export type UploadFile = "e2e-sample.txt" | "e2e-table.csv" | OfficeFile;
+export type UploadFile =
+  "e2e-sample.txt" | "e2e-table.csv" | "e2e-code.txt" | OfficeFile;
+
+/**
+ * The code that `e2e-code.txt` alone holds: an agent can give it only from
+ * that document.
+ */
+export const DOCUMENT_CODE = "QUOKKA-7319";
 
 /** A document in an office or PDF format, one page, slide or sheet long. */
 export type OfficeFile =
