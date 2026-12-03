@@ -152,6 +152,24 @@ export class ResourcesPage {
     await this.expectFolderListShown();
   }
 
+  /**
+   * Opens a team's resources by their address, as a user who cannot reach
+   * them from the home page, and waits for the folder list: a row, or the
+   * empty space's text.
+   */
+  @step
+  async openAddress(address: string): Promise<void> {
+    await this.page.goto(address);
+    await expect(this.heading).toBeVisible();
+    await this.expectFolderListShown();
+  }
+
+  /** Expects a top-level folder of the open space to be absent from its list. */
+  @step
+  async expectFolderNotListed(name: string): Promise<void> {
+    await this.table.expectNotListed(name);
+  }
+
   /** Expects the resources as an editor sees them, with "New folder". */
   @step
   async expectShown(): Promise<void> {

@@ -152,6 +152,33 @@ export class Teams {
     return renamed;
   }
 
+  /**
+   * Deletes a team created by this fixture now, as the platform administrator,
+   * through the API: Fred offers no deletion in its pages. Teardown then has
+   * nothing left to remove for it.
+   */
+  async remove(team: TemporaryTeam): Promise<void> {
+    const index = this.recorded.findIndex((entry) => entry.team === team);
+    const recorded = this.recorded[index];
+    if (recorded === undefined)
+      throw new Error(
+        `teams.remove: the team "${team.name}" is not one of the test's.`,
+      );
+    const admin = await this.options.users.user(PLATFORM_ADMIN);
+    await admin.api.deleteTeam(recorded.id, team.name);
+    this.recorded.splice(index, 1);
+  }
+
+  /** The address of a section of a team created by this fixture, such as `/team/<id>/resources`. */
+  address(team: TemporaryTeam, section: "resources" | "agents"): string {
+    const recorded = this.recorded.find((entry) => entry.team === team);
+    if (recorded === undefined)
+      throw new Error(
+        `teams.address: the team "${team.name}" is not one of the test's.`,
+      );
+    return `/team/${encodeURIComponent(recorded.id.id)}/${section}`;
+  }
+
   /** Teardown deletes confirmed teams newest first by their original IDs. */
   removals(): Removal[] {
     return this.recorded.toReversed().map((recorded) => ({

@@ -210,6 +210,52 @@ test.describe("Team membership", { tag: "@team" }, () => {
     );
   });
 
+  test.describe("A deleted team disappears for everyone", () => {
+    test(
+      "A deleted team is no longer listed for its admin or its members",
+      { tag: ["@multi-user", "@functional"] },
+      async ({ admin, secondUser, teams }) => {
+        await test.step("admin opens the members of the team and adds secondUser", async () => {
+          await admin.flows.openTeamMembers(team);
+          await admin.pages.teamMembers.addMember(
+            secondUser.account,
+            team.name,
+          );
+        });
+        await test.step("secondUser loads the home page and sees the team among their spaces", async () => {
+          await secondUser.pages.home.openWithSpaces();
+          await secondUser.pages.home.expectSpace(team.name);
+        });
+        await test.step("admin deletes the team", () => teams.remove(team));
+        await test.step("admin loads the home page and does not see the team among their spaces", () =>
+          admin.pages.home.openAndExpectNoSpace(team.name));
+        await test.step("secondUser loads the home page and does not see the team among their spaces", () =>
+          secondUser.pages.home.openAndExpectNoSpace(team.name));
+      },
+    );
+  });
+
+  test.describe("A team's resources stay hidden from users outside it", () => {
+    test(
+      "A user outside the team does not see its folders at its address",
+      { tag: ["@multi-user", "@functional"] },
+      async ({ teams, folders, admin, outsider }) => {
+        const shared =
+          await test.step("admin creates a team in which admin also holds the Editor role", () =>
+            teams.create("hidden", { roles: { admin: ["Editor"] } }));
+        const folder =
+          await test.step("admin creates a folder in the team's resources", () =>
+            folders.create(admin, shared, "hidden"));
+        await test.step("outsider opens the address of the team's resources", () =>
+          outsider.pages.resources.openAddress(
+            teams.address(shared, "resources"),
+          ));
+        await test.step("outsider does not see the team's folder", () =>
+          outsider.pages.resources.expectFolderNotListed(folder.name));
+      },
+    );
+  });
+
   test.describe("A new admin accepts the admin charter", () => {
     test.fixme("An admin is shown as pending until they accept", () => {
       // Planned: needs an account that has never accepted the team administrator charter.
