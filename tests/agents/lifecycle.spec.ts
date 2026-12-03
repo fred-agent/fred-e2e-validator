@@ -139,7 +139,7 @@ test.describe("Agent lifecycle", { tag: ["@agent", "@team"] }, () => {
   test.describe("A reader sees agents without changing them", () => {
     test(
       "A reader sees no create action and no card menu",
-      { tag: "@functional" },
+      { tag: ["@multi-user", "@functional"] },
       async ({ admin, secondUser, agents }) => {
         const agent =
           await test.step("admin creates an agent in the team", () =>
@@ -175,6 +175,38 @@ test.describe("Agent lifecycle", { tag: ["@agent", "@team"] }, () => {
         });
         await test.step("admin reloads the agents and does not see the agent", () =>
           admin.pages.agents.reloadAndExpectNotListed(agent.name));
+      },
+    );
+
+    test(
+      "An agent an admin deletes is no longer listed for an editor who used it",
+      { tag: ["@multi-user", "@functional"] },
+      async ({ admin, secondUser, agents }) => {
+        const agent =
+          await test.step("admin creates an agent in the team", () =>
+            agents.create(admin, team, "agent"));
+        await test.step('admin opens the members of the team, adds secondUser and gives secondUser the role "Editor"', async () => {
+          await admin.flows.openTeamMembers(team);
+          await admin.pages.teamMembers.addMember(
+            secondUser.account,
+            team.name,
+          );
+          await admin.pages.teamMembers.grant(secondUser.account, "Editor");
+        });
+        await test.step("secondUser opens the agents of the team, reloads them and sees the agent", async () => {
+          await secondUser.flows.openAgents(team);
+          await secondUser.pages.agents.reloadAndExpectListed(agent.name);
+        });
+        await test.step("secondUser opens a conversation with the agent", () =>
+          secondUser.flows.openConversation(team, agent.name));
+        await test.step("admin opens the agents of the team and deletes the agent", async () => {
+          await admin.flows.openAgents(team);
+          await admin.pages.agents.delete(agent.name);
+        });
+        await test.step("secondUser opens the agents of the team, reloads them and does not see the agent", async () => {
+          await secondUser.flows.openAgents(team);
+          await secondUser.pages.agents.reloadAndExpectNotListed(agent.name);
+        });
       },
     );
   });
