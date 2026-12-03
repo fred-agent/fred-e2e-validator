@@ -61,8 +61,13 @@ export class AccountMenu {
    */
   @step
   async expectPicture(): Promise<void> {
-    await expect(this.picture).toBeVisible();
-    await expect(this.picture).not.toHaveJSProperty("naturalWidth", 0);
+    const notLoaded =
+      "The account menu shows no loaded picture: the browser could not load it from where Fred stores pictures, which a proxy can block; that host may be missing from NO_PROXY";
+    await expect(this.picture, notLoaded).toBeVisible();
+    await expect(this.picture, notLoaded).not.toHaveJSProperty(
+      "naturalWidth",
+      0,
+    );
   }
 
   /** Expects the account's initials, shown without a picture. */
