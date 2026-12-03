@@ -112,6 +112,10 @@ export class Teams {
       () => adminTeams.createTeam(team.name, DESCRIPTION, admins),
       (id) => this.recorded.push({ team, id }),
     );
+    // Fred shows the charter in place of the team's pages to an admin who has
+    // not accepted it.
+    for (const name of [PLATFORM_ADMIN, ...(options.admins ?? [])])
+      await (await users.user(name)).api.acceptTeamAdminCharter();
     const members = options.members ?? [];
     const roles = roleEntries(options.roles);
     if (members.length > 0 || roles.length > 0)

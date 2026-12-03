@@ -40,6 +40,23 @@ function isBootstrap(response: Response): boolean {
   );
 }
 
+/** The bearer token of the bootstrap request and the control plane's address. */
+async function controlPlane(
+  response: Response,
+): Promise<Readonly<{ authorization: string; base: string }>> {
+  const authorization = await response
+    .request()
+    .headerValue("authorization")
+    .catch(() => null);
+  if (!authorization?.startsWith("Bearer "))
+    throw new Error(`${BOOTSTRAP} was sent without a bearer token.`);
+  const url = new URL(response.url());
+  return {
+    authorization,
+    base: url.origin + url.pathname.slice(0, -BOOTSTRAP_PATH.length),
+  };
+}
+
 export class FredApi {
   /** The name the run log shows for this object's calls. */
   static readonly displayName = "Fred API";
@@ -115,14 +132,7 @@ export class FredApi {
       throw new Error(
         `The team "${name}" is not in the signed-in user's team list, so it was not deleted.`,
       );
-    const authorization = await response
-      .request()
-      .headerValue("authorization")
-      .catch(() => null);
-    if (!authorization?.startsWith("Bearer "))
-      throw new Error(`${BOOTSTRAP} was sent without a bearer token.`);
-    const url = new URL(response.url());
-    const base = url.origin + url.pathname.slice(0, -BOOTSTRAP_PATH.length);
+    const { authorization, base } = await controlPlane(response);
     // Checked by status only, and a call that fails is named without its
     // error: the message of either would list the request's headers, and with
     // them the token and the cookies.
@@ -138,6 +148,42 @@ export class FredApi {
     if (!deleted.ok())
       throw new Error(
         `Fred did not delete the team "${name}" (HTTP ${deleted.status()}).`,
+      );
+  }
+
+  /**
+   * Accepts the team administrator charter for the signed-in account when
+   * Fred enables the charter and the account has not accepted its current
+   * version. Until then, Fred shows the charter in place of every page of a
+   * team the account administers.
+   */
+  @step
+  async acceptTeamAdminCharter(): Promise<void> {
+    const { response, bootstrap } = await this.loadBootstrap();
+    if (fieldsOf(bootstrap)?.team_admin_charter_enabled !== true) return;
+    const { authorization, base } = await controlPlane(response);
+    const url = `${base}/team-admin-charter`;
+    // Checked by status only, as for a deletion: a message would list the token.
+    const read = await this.page.request
+      .get(url, { headers: { authorization } })
+      .catch(() => {
+        throw new Error(
+          "Fred did not answer the read of the charter's acceptance.",
+        );
+      });
+    if (!read.ok())
+      throw new Error(
+        `Fred did not read the charter's acceptance (HTTP ${read.status()}).`,
+      );
+    if (fieldsOf(await read.json().catch(() => null)) !== undefined) return;
+    const accepted = await this.page.request
+      .post(url, { headers: { authorization } })
+      .catch(() => {
+        throw new Error("Fred did not answer the acceptance of the charter.");
+      });
+    if (!accepted.ok())
+      throw new Error(
+        `Fred did not accept the team administrator charter (HTTP ${accepted.status()}).`,
       );
   }
 
