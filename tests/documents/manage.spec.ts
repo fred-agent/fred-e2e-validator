@@ -45,6 +45,33 @@ test.describe("Managing documents", { tag: "@document" }, () => {
           ));
       },
     );
+
+    test(
+      "The documents of a deleted folder can no longer be read",
+      { tag: "@functional" },
+      async ({ member, folders, testData }) => {
+        await test.step("member creates a folder in the test space", () =>
+          folders.create(member, testData.space, "manage kept"));
+        const folder =
+          await test.step("member creates a second folder in the test space", () =>
+            folders.create(member, testData.space, "manage"));
+        await test.step('member uploads "e2e-sample.txt" into the second folder without processing', async () => {
+          await member.flows.openFolder(folder);
+          await member.pages.resources.upload("e2e-sample.txt", "Upload only");
+        });
+        const document =
+          await test.step('member opens the second folder again, where Fred lists "e2e-sample.txt"', () =>
+            member.api.recordDocument("e2e-sample.txt", () =>
+              member.flows.openFolder(folder),
+            ));
+        await test.step('member can read "e2e-sample.txt"', () =>
+          member.api.expectDocumentReadable(document, "e2e-sample.txt"));
+        await test.step("member deletes the second folder", () =>
+          folders.delete(member, folder));
+        await test.step('member can no longer read "e2e-sample.txt"', () =>
+          member.api.expectDocumentUnreadable(document, "e2e-sample.txt"));
+      },
+    );
   });
 
   test.describe(

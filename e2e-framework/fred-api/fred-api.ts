@@ -14,6 +14,28 @@ const BOOTSTRAP = "Fred's bootstrap (GET /control-plane/v1/frontend/bootstrap)";
 /** Step titles omit the contents of this object. */
 export type TeamId = Readonly<{ id: string }>;
 
+/** A document Fred holds: its UID and the knowledge service's address. */
+export type DocumentId = Readonly<{ uid: string; base: string }>;
+
+/** The path, under the knowledge service's address, of a folder's document list. */
+const BROWSE_PATH = "/documents/metadata/browse";
+
+/** The UID a folder's document list gives a document, by its name, or undefined. */
+function documentUid(body: unknown, name: string): string | undefined {
+  const documents = fieldsOf(body)?.documents;
+  if (!Array.isArray(documents)) return undefined;
+  for (const document of documents) {
+    const identity = fieldsOf(fieldsOf(document)?.identity);
+    if (
+      identity?.document_name === name &&
+      typeof identity.document_uid === "string" &&
+      identity.document_uid.trim()
+    )
+      return identity.document_uid;
+  }
+  return undefined;
+}
+
 /** A team the signed-in user can open, by its ID and name. */
 export type ListedTeam = TeamId & Readonly<{ name: string }>;
 
@@ -124,6 +146,75 @@ export class FredApi {
     );
   }
 
+  /**
+   * Records the UID of a document from the document list of its folder,
+   * which `open` loads, such as by opening the folder.
+   */
+  @step
+  async recordDocument(
+    name: string,
+    open: () => Promise<void>,
+  ): Promise<DocumentId> {
+    const listed = this.page
+      .waitForResponse(
+        async (response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname.endsWith(BROWSE_PATH) &&
+          response.ok() &&
+          documentUid(await response.json().catch(() => null), name) !==
+            undefined,
+        { timeout: FRED_START_TIMEOUT },
+      )
+      .catch(() => undefined);
+    await open();
+    const response = await listed;
+    const uid =
+      response && documentUid(await response.json().catch(() => null), name);
+    if (!response || !uid)
+      throw new Error(
+        `The folder's document list did not give the UID of the document "${name}".`,
+      );
+    const url = new URL(response.url());
+    return Object.freeze({
+      uid,
+      base: url.origin + url.pathname.slice(0, -BROWSE_PATH.length),
+    });
+  }
+
+  /** Expects the signed-in account to read the document's metadata. */
+  @step
+  async expectDocumentReadable(
+    document: DocumentId,
+    name: string,
+  ): Promise<void> {
+    const status = await this.readDocumentStatus(document, name);
+    if (status !== 200)
+      throw new Error(
+        `The signed-in account cannot read the document "${name}" (HTTP ${status}).`,
+      );
+  }
+
+  /**
+   * Expects the signed-in account no longer to read the document's metadata.
+   * Fred checks access before existence, so a deleted document answers 403
+   * as well as 404.
+   */
+  @step
+  async expectDocumentUnreadable(
+    document: DocumentId,
+    name: string,
+  ): Promise<void> {
+    const status = await this.readDocumentStatus(document, name);
+    if (status === 200)
+      throw new Error(
+        `The signed-in account still reads the document "${name}".`,
+      );
+    if (status !== 403 && status !== 404)
+      throw new Error(
+        `Fred did not tell whether it holds the document "${name}" (HTTP ${status}).`,
+      );
+  }
+
   /** Deletes the recorded team if the signed-in account still lists its ID. */
   @step
   async deleteTeam(team: TeamId, name: string): Promise<void> {
@@ -185,6 +276,27 @@ export class FredApi {
       throw new Error(
         `Fred did not accept the team administrator charter (HTTP ${accepted.status()}).`,
       );
+  }
+
+  /** The status of a read of a document's metadata, with the signed-in account's token. */
+  private async readDocumentStatus(
+    document: DocumentId,
+    name: string,
+  ): Promise<number> {
+    const { response } = await this.loadBootstrap();
+    const { authorization } = await controlPlane(response);
+    // Checked by status only, as for a deletion: a message would list the token.
+    const read = await this.page.request
+      .get(
+        `${document.base}/documents/metadata/${encodeURIComponent(document.uid)}`,
+        { headers: { authorization } },
+      )
+      .catch(() => {
+        throw new Error(
+          `Fred did not answer the read of the document "${name}".`,
+        );
+      });
+    return read.status();
   }
 
   /**
