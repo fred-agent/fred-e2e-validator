@@ -88,6 +88,15 @@ export default class StepReport implements Reporter {
     return text;
   }
 
+  /** A support code's message can name a test's object or account: hide the account fields in each step's error. */
+  private redactStepErrors(steps: readonly TestStep[]): void {
+    for (const step of steps) {
+      if (step.error?.message)
+        step.error.message = this.redact(step.error.message);
+      this.redactStepErrors(step.steps);
+    }
+  }
+
   onBegin(config: FullConfig): void {
     delete config.metadata.ci;
   }
@@ -113,11 +122,12 @@ export default class StepReport implements Reporter {
       failedDuringTest,
     );
     result.steps = reportSteps(result.steps);
+    this.redactStepErrors(result.steps);
     result.errors = result.errors.map((error) => ({
-      message: errorMessage(error),
+      message: this.redact(errorMessage(error)),
     }));
     if (result.errors[0]) {
-      if (cause) result.errors[0].message = cause;
+      if (cause) result.errors[0].message = this.redact(cause);
       result.error = result.errors[0];
     }
     result.stdout = [];
@@ -159,6 +169,6 @@ export default class StepReport implements Reporter {
     const message = errorMessage(error);
     for (const field of Object.keys(error))
       Reflect.deleteProperty(error, field);
-    error.message = message;
+    error.message = this.redact(message);
   }
 }

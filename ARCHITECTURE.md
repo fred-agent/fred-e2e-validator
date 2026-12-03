@@ -473,6 +473,13 @@ the termination grace period derive from the worst case of a teardown
   ([strictness](https://playwright.dev/docs/locators#strictness)). The first
   problem of `sign-in.json` stands in the report and the run log as global
   setup names it.
+- **The support code's own messages.** An assertion's own message, which
+  Playwright writes before a blank line and its matcher's line, and an error
+  the support code marks with `reported()` stand as they are, before any other
+  description, the account fields hidden
+  ([custom expect message](https://playwright.dev/docs/test-assertions#custom-expect-message)).
+  A marked message holds no text of a page, of a request or of another error;
+  the support code leaves such errors unmarked, and the report describes them.
 - **Fred's failed responses.** `testUsers` listens once to every browser
   context the test's fixtures open, the users', the visitor's and the
   removals', for `response` and `requestfailed`, so popups and later pages

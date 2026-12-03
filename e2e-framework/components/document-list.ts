@@ -8,6 +8,7 @@ import {
 import { step } from "../pages/step.ts";
 import { ConfirmDialog, RenameDialog } from "./dialogs.ts";
 import { ResourceTable } from "./resource-table.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** Time allowed for a document download to start. */
 const DOWNLOAD_TIMEOUT = 30_000;
@@ -128,7 +129,9 @@ export class DocumentList {
     if (failure !== null)
       throw new Error(`The download of "${saved}" failed: ${failure}.`);
     if (saved !== name)
-      throw new Error(`Fred saved the document as "${saved}", not "${name}".`);
+      throw new Error(
+        reported(`Fred saved the document as "${saved}", not "${name}".`),
+      );
   }
 
   /**

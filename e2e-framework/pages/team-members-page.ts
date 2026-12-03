@@ -7,6 +7,7 @@ import {
 } from "../components/team-dialogs.ts";
 import type { Account } from "../config/accounts.ts";
 import { step } from "./step.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /**
  * Assignable roles appear as toggle buttons. Every member also has a "Member"
@@ -101,7 +102,9 @@ export class TeamMembersPage {
   async addMember(account: Account, team: string): Promise<void> {
     if (await this.table.lists(account))
       throw new Error(
-        `"${account.name}" is already a member of the team "${team}".`,
+        reported(
+          `"${account.name}" is already a member of the team "${team}".`,
+        ),
       );
     await this.addMembers.click();
     await this.addMembersDialog.submit(account);

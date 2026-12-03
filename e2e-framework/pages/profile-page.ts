@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import type { Account } from "../config/accounts.ts";
 import { picturePath, type PictureFile } from "../config/uploads.ts";
 import { step } from "./step.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /**
  * Profile settings use the labels on the interface preferences card and in the
@@ -180,7 +181,9 @@ export class ProfilePage {
     await expect(this.themes).toBeHidden();
     if (chosen === undefined)
       throw new Error(
-        `The theme of the account is not one of Fred's own, ${THEMES.join(", ")}, so it could not be restored.`,
+        reported(
+          `The theme of the account is not one of Fred's own, ${THEMES.join(", ")}, so it could not be restored.`,
+        ),
       );
     return { chosen, others };
   }
@@ -207,7 +210,9 @@ export class ProfilePage {
     for (const name of MODES)
       if (await this.mode(name).isChecked()) return name;
     throw new Error(
-      `The profile shows none of the modes ${MODES.join(", ")} chosen.`,
+      reported(
+        `The profile shows none of the modes ${MODES.join(", ")} chosen.`,
+      ),
     );
   }
 

@@ -260,6 +260,16 @@ a browsing case needs the tag if its shared setup adds a second user to a
 team. A platform administrator creating and managing their own temporary
 team can use one identity throughout.
 
+## Messages for the reports
+
+The reports describe a failure from Playwright's message. A page object, a
+component, a fixture or the API adapter can say more: give an assertion its
+own message, as its second argument, or wrap the message of an error it throws
+in `reported()` from `e2e-framework/reporting/run-log.ts`. The reports then
+show that message as it is, with the account fields hidden. Name only the
+test's own objects and values, such as a document name or an HTTP status:
+never copy into it the text of a page, of a request or of another error.
+
 ## Timeouts and budgets
 
 - A test runs with the default timeout, `testTimeout` of `env-config.json`.

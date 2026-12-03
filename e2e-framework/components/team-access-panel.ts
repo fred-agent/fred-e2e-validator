@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { step } from "../pages/step.ts";
 import { literal, quoted } from "./text-patterns.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /**
  * The confirmation names the team and the access change. Disabling a feature,
@@ -146,7 +147,9 @@ export class TeamAccessPanel {
       if (await this.choice(feature, PERSONAL_SPACES, choice).isChecked())
         return choice;
     throw new Error(
-      `"${PERSONAL_SPACES}" of "${feature}" holds none of the choices ${quoted(CHOICES)}.`,
+      reported(
+        `"${PERSONAL_SPACES}" of "${feature}" holds none of the choices ${quoted(CHOICES)}.`,
+      ),
     );
   }
 

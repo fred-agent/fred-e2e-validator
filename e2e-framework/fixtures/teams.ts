@@ -10,6 +10,7 @@ import type { FeatureAccess, TeamCapability } from "../pages/features-page.ts";
 import type { TeamRole } from "../pages/team-members-page.ts";
 import type { Removal } from "./test.ts";
 import type { TestUsers } from "./users.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** The unique name of a team created by a test. */
 export type TemporaryTeam = Readonly<{ name: string }>;
@@ -60,20 +61,28 @@ function checkOptions(word: string, options: TeamOptions): void {
   const admins = options.admins ?? [];
   if (admins.includes(PLATFORM_ADMIN))
     throw new Error(
-      `teams.create("${word}"): ${PLATFORM_ADMIN} administers every temporary team, so it is not one of its other admins.`,
+      reported(
+        `teams.create("${word}"): ${PLATFORM_ADMIN} administers every temporary team, so it is not one of its other admins.`,
+      ),
     );
   if (admins.some((account) => members.includes(account)))
     throw new Error(
-      `teams.create("${word}"): an admin of the team is not one of the members it adds.`,
+      reported(
+        `teams.create("${word}"): an admin of the team is not one of the members it adds.`,
+      ),
     );
   if (members.includes(PLATFORM_ADMIN))
     throw new Error(
-      `teams.create("${word}"): ${PLATFORM_ADMIN} administers every temporary team, so it is not one of its members.`,
+      reported(
+        `teams.create("${word}"): ${PLATFORM_ADMIN} administers every temporary team, so it is not one of its members.`,
+      ),
     );
   for (const [account, roles] of roleEntries(options.roles))
     if (account !== PLATFORM_ADMIN && !members.includes(account))
       throw new Error(
-        `teams.create("${word}"): ${account} is given the role ${roles.join(", ")} but is not one of the members.`,
+        reported(
+          `teams.create("${word}"): ${account} is given the role ${roles.join(", ")} but is not one of the members.`,
+        ),
       );
 }
 
@@ -140,7 +149,9 @@ export class Teams {
     const recorded = this.recorded.find((entry) => entry.team === team);
     if (recorded === undefined)
       throw new Error(
-        `teams.rename: the team "${team.name}" is not one of the test's.`,
+        reported(
+          `teams.rename: the team "${team.name}" is not one of the test's.`,
+        ),
       );
     const renamed: TemporaryTeam = Object.freeze({
       name: this.options.uniqueName(word),
@@ -162,7 +173,9 @@ export class Teams {
     const recorded = this.recorded[index];
     if (recorded === undefined)
       throw new Error(
-        `teams.remove: the team "${team.name}" is not one of the test's.`,
+        reported(
+          `teams.remove: the team "${team.name}" is not one of the test's.`,
+        ),
       );
     const admin = await this.options.users.user(PLATFORM_ADMIN);
     await admin.api.deleteTeam(recorded.id, team.name);
@@ -174,7 +187,9 @@ export class Teams {
     const recorded = this.recorded.find((entry) => entry.team === team);
     if (recorded === undefined)
       throw new Error(
-        `teams.address: the team "${team.name}" is not one of the test's.`,
+        reported(
+          `teams.address: the team "${team.name}" is not one of the test's.`,
+        ),
       );
     return `/team/${encodeURIComponent(recorded.id.id)}/${section}`;
   }

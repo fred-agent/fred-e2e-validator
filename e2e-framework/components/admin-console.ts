@@ -17,6 +17,7 @@ import { UserInterfacePage } from "../pages/user-interface-page.ts";
 import { step } from "../pages/step.ts";
 import { MainNavigation } from "./main-navigation.ts";
 import { literal } from "./text-patterns.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /**
  * The sections of the technical console the tests open, by the labels of
@@ -108,7 +109,9 @@ export class AdminConsole {
       default: {
         const unknown: never = name;
         throw new Error(
-          `The technical console has no section "${String(unknown)}".`,
+          reported(
+            `The technical console has no section "${String(unknown)}".`,
+          ),
         );
       }
     }

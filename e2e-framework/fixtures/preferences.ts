@@ -10,6 +10,7 @@ import type {
 } from "../pages/profile-page.ts";
 import type { Removal } from "./test.ts";
 import type { User } from "./users.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** A mode that differs from the one that is on. */
 const OTHER_MODE: Readonly<Record<ProfileMode, ProfileMode>> = {
@@ -34,7 +35,7 @@ export class Preferences {
     const [next] = others;
     if (next === undefined)
       throw new Error(
-        `The platform offers no theme of Fred beside "${chosen}".`,
+        reported(`The platform offers no theme of Fred beside "${chosen}".`),
       );
     this.record(user.account.name, `the theme "${chosen}"`, async (restoring) =>
       this.restore(

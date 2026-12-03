@@ -5,6 +5,7 @@ import {
   FRED_NOT_SHOWN,
   NO_FOLDER_LISTED,
   REMOVAL_FAILED,
+  REPORTED_MARK,
   SIGN_IN_FAILED,
   SIGN_IN_NOT_SHOWN,
 } from "./run-log.ts";
@@ -143,6 +144,25 @@ export function summarizeFailure(message: string): string | undefined {
 const withoutType = (message: string) =>
   message.replace(/^\w*Error: /, "").trim();
 
+/**
+ * A message the support code wrote for the reports, its first line: an error
+ * it marked, or an assertion's own message, which Playwright writes before a
+ * blank line and the matcher's line.
+ */
+function supportMessage(message: string): string | undefined {
+  const text = withoutType(message);
+  if (text.startsWith(REPORTED_MARK))
+    return text.slice(REPORTED_MARK.length).split("\n")[0]?.trim() || undefined;
+  const [own, blank, matcher] = text.split("\n");
+  if (
+    own?.trim() &&
+    blank?.trim() === "" &&
+    /^expect\((locator|page)\)\./.test(matcher?.trim() ?? "")
+  )
+    return own.trim();
+  return undefined;
+}
+
 const isRemoval = (message: string) =>
   withoutType(message).startsWith(REMOVAL_FAILED);
 
@@ -181,7 +201,8 @@ const FIXED_MESSAGES = [
  * Why a test failed, in one sentence, from its errors in the order the runner
  * reports them and whether the test itself raised one before its teardown.
  * When it did, its own error is the first of them, and the cause explains
- * it: a message the support code gives as it is, else that a locator matches
+ * it: a message the support code wrote for the reports, else a message the
+ * support code gives as it is, else that a locator matches
  * several elements, else what an action or an assertion could not do, else
  * another Playwright failure, else a generic description. A timed-out test
  * reports its time-out first and the pending action's error right after it,
@@ -210,10 +231,11 @@ export function failureCause(
     TEST_TIMEOUT.test(withoutType(first).split("\n")[0] ?? "") &&
     TEST_TIMEOUT.test(second)
   ) {
-    const pending = explainStep(second);
+    const pending = supportMessage(second) ?? explainStep(second);
     if (pending) return pending;
   }
   return (
+    supportMessage(first) ??
     FIXED_MESSAGES.find((message) => first.includes(message)) ??
     SIGN_IN_FILE_PROBLEM.exec(withoutType(first))?.[0] ??
     (STRICT_MODE.test(first) ? SEVERAL_ELEMENTS : undefined) ??

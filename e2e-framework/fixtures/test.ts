@@ -17,6 +17,7 @@ import {
   LEFTOVER,
   PAGE_AT_FAILURE,
   REMOVAL_FAILED,
+  REPORTED_MARK,
   type Leftover,
 } from "../reporting/run-log.ts";
 import { Agents, type Agent } from "./agents.ts";
@@ -121,7 +122,9 @@ function uniqueName(word: string, stamp: string): string {
 
 /** The first line of an error's message, without Playwright's terminal colours. */
 function firstLine(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = (
+    error instanceof Error ? error.message : String(error)
+  ).replace(REPORTED_MARK, "");
   return (
     stripVTControlCharacters(message).trim().split("\n")[0]?.trim() ||
     "it failed without a message"

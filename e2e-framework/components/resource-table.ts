@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { step } from "../pages/step.ts";
-import { NO_FOLDER_LISTED } from "../reporting/run-log.ts";
+import { NO_FOLDER_LISTED, reported } from "../reporting/run-log.ts";
 import { DataTable } from "./data-table.ts";
 import { MoreActionsMenu } from "./more-actions-menu.ts";
 import { endingWith, quoted } from "./text-patterns.ts";
@@ -143,7 +143,9 @@ export class ResourceTable {
       await expect(this.status(name, status)).toBeVisible();
     } catch (error) {
       throw new Error(
-        `Fred shows the document "${name}" ${await this.describeStatus(name)}, not with the status "${status}".`,
+        reported(
+          `Fred shows the document "${name}" ${await this.describeStatus(name)}, not with the status "${status}".`,
+        ),
         { cause: error },
       );
     }
@@ -160,7 +162,9 @@ export class ResourceTable {
       await expect(ended.first()).toBeVisible({ timeout });
     } catch (error) {
       throw new Error(
-        `Fred has not ended the processing of the document "${name}" within ${timeout / 1000} s: it shows it ${await this.describeStatus(name)}.`,
+        reported(
+          `Fred has not ended the processing of the document "${name}" within ${timeout / 1000} s: it shows it ${await this.describeStatus(name)}.`,
+        ),
         { cause: error },
       );
     }
@@ -186,7 +190,9 @@ export class ResourceTable {
     } catch (error) {
       const rows = await this.table.rows.count();
       throw new Error(
-        `The folder shows ${rows} ${rows === 1 ? "row" : "rows"}, not exactly ${quoted(names)}; of these it shows ${quoted(await this.shown(names))}.`,
+        reported(
+          `The folder shows ${rows} ${rows === 1 ? "row" : "rows"}, not exactly ${quoted(names)}; of these it shows ${quoted(await this.shown(names))}.`,
+        ),
         { cause: error },
       );
     }

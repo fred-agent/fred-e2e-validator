@@ -14,6 +14,7 @@ import {
 import { ConfirmDialog } from "../components/dialogs.ts";
 import { waitThenExpectButtonAbsent } from "./buttons.ts";
 import { step } from "./step.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** The buttons of the agents page a test checks by name. */
 export type AgentsButton = "Create Agent";
@@ -196,7 +197,9 @@ export class AgentsPage {
     await expect(this.orders).toBeHidden();
     if (chosen === undefined)
       throw new Error(
-        `"Sort" shows none of the orders ${ORDERS.join(", ")} chosen.`,
+        reported(
+          `"Sort" shows none of the orders ${ORDERS.join(", ")} chosen.`,
+        ),
       );
     return chosen;
   }

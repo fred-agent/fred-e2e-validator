@@ -19,6 +19,7 @@ import { FredApi } from "../fred-api/fred-api.ts";
 import { createPages, type Pages } from "../pages/pages.ts";
 import { recordPageAccount } from "../pages/step.ts";
 import type { StorageState, StorageStates } from "./storage-states.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** Page objects, flows and API access share a browser context. */
 export class User {
@@ -38,7 +39,9 @@ export class User {
   get account(): Account {
     if (this.signedInAs === undefined)
       throw new Error(
-        "visitor is not signed in: visitor.signIn(name) signs an account in.",
+        reported(
+          "visitor is not signed in: visitor.signIn(name) signs an account in.",
+        ),
       );
     return this.signedInAs;
   }
@@ -304,7 +307,9 @@ export class TestUsers {
     const shown = await user.pages.home.openAndReadSignInState(name, worker);
     if (shown !== "signed in")
       throw new Error(
-        `Fred refused the session of ${name}, worker ${worker}: opened from the account's storage state, it showed the ${shown}.`,
+        reported(
+          `Fred refused the session of ${name}, worker ${worker}: opened from the account's storage state, it showed the ${shown}.`,
+        ),
       );
     return { user, page };
   }

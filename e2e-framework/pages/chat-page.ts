@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { startingWith } from "../components/text-patterns.ts";
 import { step } from "./step.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** The side panels of a conversation, by the label of the toggle that opens each. */
 export type ChatPanel = "Prompt library" | "Full reasoning" | "Debug";
@@ -208,7 +209,7 @@ export class ChatPage {
     const session = new URL(this.page.url()).searchParams.get("session");
     if (!session)
       throw new Error(
-        "The conversation has no session: send a question first.",
+        reported("The conversation has no session: send a question first."),
       );
     return session;
   }

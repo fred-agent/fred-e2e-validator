@@ -4,6 +4,7 @@
 import type { Page, Response } from "@playwright/test";
 import { step } from "../pages/step.ts";
 import { FRED_START_TIMEOUT } from "../pages/waits.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** The bootstrap's path under the control plane's address. */
 const BOOTSTRAP_PATH = "/frontend/bootstrap";
@@ -52,7 +53,7 @@ function userTeams(
 ): (Record<string, unknown> | undefined)[] {
   const teams = fieldsOf(bootstrap)?.available_teams;
   if (!Array.isArray(teams))
-    throw new Error(`${BOOTSTRAP} holds no list "available_teams".`);
+    throw new Error(reported(`${BOOTSTRAP} holds no list "available_teams".`));
   return teams.map((team: unknown) => fieldsOf(team));
 }
 
@@ -71,7 +72,7 @@ async function controlPlane(
     .headerValue("authorization")
     .catch(() => null);
   if (!authorization?.startsWith("Bearer "))
-    throw new Error(`${BOOTSTRAP} was sent without a bearer token.`);
+    throw new Error(reported(`${BOOTSTRAP} was sent without a bearer token.`));
   const url = new URL(response.url());
   return {
     authorization,
@@ -129,7 +130,7 @@ export class FredApi {
     }
     if (!recorded)
       throw new Error(
-        "The creation response did not confirm the new team's ID.",
+        reported("The creation response did not confirm the new team's ID."),
       );
   }
 
@@ -172,7 +173,9 @@ export class FredApi {
       response && documentUid(await response.json().catch(() => null), name);
     if (!response || !uid)
       throw new Error(
-        `The folder's document list did not give the UID of the document "${name}".`,
+        reported(
+          `The folder's document list did not give the UID of the document "${name}".`,
+        ),
       );
     const url = new URL(response.url());
     return Object.freeze({
@@ -190,7 +193,9 @@ export class FredApi {
     const status = await this.readDocumentStatus(document, name);
     if (status !== 200)
       throw new Error(
-        `The signed-in account cannot read the document "${name}" (HTTP ${status}).`,
+        reported(
+          `The signed-in account cannot read the document "${name}" (HTTP ${status}).`,
+        ),
       );
   }
 
@@ -207,11 +212,13 @@ export class FredApi {
     const status = await this.readDocumentStatus(document, name);
     if (status === 200)
       throw new Error(
-        `The signed-in account still reads the document "${name}".`,
+        reported(`The signed-in account still reads the document "${name}".`),
       );
     if (status !== 403 && status !== 404)
       throw new Error(
-        `Fred did not tell whether it holds the document "${name}" (HTTP ${status}).`,
+        reported(
+          `Fred did not tell whether it holds the document "${name}" (HTTP ${status}).`,
+        ),
       );
   }
 
@@ -221,7 +228,9 @@ export class FredApi {
     const { response, bootstrap } = await this.loadBootstrap();
     if (!userTeams(bootstrap).some((entry) => entry?.id === team.id))
       throw new Error(
-        `The team "${name}" is not in the signed-in user's team list, so it was not deleted.`,
+        reported(
+          `The team "${name}" is not in the signed-in user's team list, so it was not deleted.`,
+        ),
       );
     const { authorization, base } = await controlPlane(response);
     // Checked by status only, and a call that fails is named without its
@@ -233,12 +242,14 @@ export class FredApi {
       })
       .catch(() => {
         throw new Error(
-          `Fred did not answer the deletion of the team "${name}".`,
+          reported(`Fred did not answer the deletion of the team "${name}".`),
         );
       });
     if (!deleted.ok())
       throw new Error(
-        `Fred did not delete the team "${name}" (HTTP ${deleted.status()}).`,
+        reported(
+          `Fred did not delete the team "${name}" (HTTP ${deleted.status()}).`,
+        ),
       );
   }
 
@@ -259,22 +270,28 @@ export class FredApi {
       .get(url, { headers: { authorization } })
       .catch(() => {
         throw new Error(
-          "Fred did not answer the read of the charter's acceptance.",
+          reported("Fred did not answer the read of the charter's acceptance."),
         );
       });
     if (!read.ok())
       throw new Error(
-        `Fred did not read the charter's acceptance (HTTP ${read.status()}).`,
+        reported(
+          `Fred did not read the charter's acceptance (HTTP ${read.status()}).`,
+        ),
       );
     if (fieldsOf(await read.json().catch(() => null)) !== undefined) return;
     const accepted = await this.page.request
       .post(url, { headers: { authorization } })
       .catch(() => {
-        throw new Error("Fred did not answer the acceptance of the charter.");
+        throw new Error(
+          reported("Fred did not answer the acceptance of the charter."),
+        );
       });
     if (!accepted.ok())
       throw new Error(
-        `Fred did not accept the team administrator charter (HTTP ${accepted.status()}).`,
+        reported(
+          `Fred did not accept the team administrator charter (HTTP ${accepted.status()}).`,
+        ),
       );
   }
 
@@ -293,7 +310,7 @@ export class FredApi {
       )
       .catch(() => {
         throw new Error(
-          `Fred did not answer the read of the document "${name}".`,
+          reported(`Fred did not answer the read of the document "${name}".`),
         );
       });
     return read.status();
@@ -308,7 +325,9 @@ export class FredApi {
     Readonly<{ response: Response; bootstrap: unknown }>
   > {
     await this.page.goto("/", { waitUntil: "commit" }).catch(() => {
-      throw new Error("The home page could not be opened for team removal.");
+      throw new Error(
+        reported("The home page could not be opened for team removal."),
+      );
     });
     const response = await this.page
       .waitForResponse(isBootstrap, {
@@ -316,13 +335,17 @@ export class FredApi {
       })
       .catch(() => {
         throw new Error(
-          "The team list response was not available for removal.",
+          reported("The team list response was not available for removal."),
         );
       });
     if (!response.ok())
-      throw new Error(`${BOOTSTRAP} did not load (HTTP ${response.status()}).`);
+      throw new Error(
+        reported(`${BOOTSTRAP} did not load (HTTP ${response.status()}).`),
+      );
     const bootstrap: unknown = await response.json().catch(() => {
-      throw new Error("The team list response could not be read for removal.");
+      throw new Error(
+        reported("The team list response could not be read for removal."),
+      );
     });
     return { response, bootstrap };
   }

@@ -8,6 +8,7 @@ import { Tabs } from "../components/tabs.ts";
 import { expectButtonVisible } from "./buttons.ts";
 import { pageHeading } from "./elements.ts";
 import { step } from "./step.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** The buttons of the analytics page a test checks by name. */
 export type AnalyticsButton = "Export";
@@ -97,7 +98,9 @@ export class AnalyticsPage {
       throw new Error(`The export of the analytics failed: ${failure}.`);
     const name = download.suggestedFilename();
     if (!name.endsWith(".xlsx"))
-      throw new Error(`Fred exported "${name}", not a workbook (.xlsx).`);
+      throw new Error(
+        reported(`Fred exported "${name}", not a workbook (.xlsx).`),
+      );
   }
 
   /** The selected topic supplies the panel's accessible name. */

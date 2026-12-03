@@ -3,6 +3,7 @@ import type { Account } from "../config/accounts.ts";
 import { step } from "../pages/step.ts";
 import type { TeamRole } from "../pages/team-members-page.ts";
 import { DataTable } from "./data-table.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /**
  * The member table of a team's members page, a data table whose row is
@@ -104,7 +105,9 @@ export class MemberTable {
     const button = this.role(account, role);
     await expect(button).toBeVisible();
     if ((await button.getAttribute("aria-pressed")) === "true")
-      throw new Error(`"${account.name}" already holds the role ${role}.`);
+      throw new Error(
+        reported(`"${account.name}" already holds the role ${role}.`),
+      );
     await button.click();
     await this.expectRole(account, role);
   }

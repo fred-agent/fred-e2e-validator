@@ -7,6 +7,7 @@ import {
   TeamModelsPage,
   TeamParametersPage,
 } from "../pages/team-sections-pages.ts";
+import { reported } from "../reporting/run-log.ts";
 
 /** The sections of a team's settings, by the labels of their links. */
 export type TeamSection =
@@ -65,7 +66,7 @@ export class TeamSettings {
       default: {
         const unknown: never = name;
         throw new Error(
-          `The team settings have no section "${String(unknown)}".`,
+          reported(`The team settings have no section "${String(unknown)}".`),
         );
       }
     }

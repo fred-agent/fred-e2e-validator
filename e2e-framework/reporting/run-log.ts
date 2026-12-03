@@ -38,6 +38,18 @@ export type RunProgress = Readonly<{
 /** The attachment that records what a page showed when a test or a removal failed. */
 export const PAGE_AT_FAILURE = "page at failure";
 
+/**
+ * The mark of a message the support code writes for the reports, which they
+ * show as it is, its account fields hidden. It holds no text of a page, of a
+ * request or of another error, which could carry a secret.
+ */
+export const REPORTED_MARK = "[e2e] ";
+
+/** A message the reports show as it is, without its mark. */
+export function reported(message: string): string {
+  return `${REPORTED_MARK}${message}`;
+}
+
 /** The attachment that records one thing a removal left behind, as a JSON `Leftover`. */
 export const LEFTOVER = "leftover";
 
