@@ -68,6 +68,25 @@ export class AdminConsole {
     await expect(this.page).toHaveURL(/\/admin\//);
   }
 
+  /**
+   * Opens the console by its address, as a user without a platform role, and
+   * expects Fred to refuse it: the page "Unauthorized".
+   */
+  @step
+  async openAddressAndExpectRefused(): Promise<void> {
+    await this.page.goto("/admin/teams");
+    await expect(this.page).toHaveURL(/\/unauthorized$/);
+    await expect(
+      this.page.getByRole("heading", { name: "Unauthorized", exact: true }),
+    ).toBeVisible();
+  }
+
+  /** Expects the main navigation, once it shows, to offer no "Technical console". */
+  @step
+  async expectNoEntry(): Promise<void> {
+    await this.navigation.expectEntryAbsent("Technical console");
+  }
+
   /** Opens a section and waits for its link to be marked as the current page. */
   @step
   async goTo(name: ConsoleSection): Promise<void> {
