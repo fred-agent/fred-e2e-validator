@@ -4,6 +4,7 @@
 // search of a folder, the preview, the actions on a document and the mark of
 // a document excluded from search come from the resources page.
 import {
+  OFFICE_FILE_TEXT,
   PROCESSING_TIMEOUT,
   test,
   type Folder,
@@ -96,6 +97,31 @@ test.describe("Managing documents", { tag: "@document" }, () => {
       );
     },
   );
+
+  test.describe("A processed PDF or Word file can be previewed", () => {
+    for (const file of ["e2e-sample.pdf", "e2e-sample.docx"] as const) {
+      test(
+        `The preview of a processed file "${file}" shows its text`,
+        { tag: ["@model", "@functional"] },
+        async ({ member, folders, testData }) => {
+          test.setTimeout(PROCESSING_TIMEOUT + 120_000);
+          const folder =
+            await test.step("member creates a folder in the test space", () =>
+              folders.create(member, testData.space, "preview"));
+          await test.step(`member uploads "${file}" into the folder with processing and sees it with the status "Done"`, async () => {
+            await member.flows.openFolder(folder);
+            await member.pages.resources.uploadAndProcess(file);
+          });
+          await test.step(`member opens the preview of "${file}" and its extracted text, "Raw"`, async () => {
+            await member.pages.resources.preview(file);
+            await member.pages.resources.showExtractedText(file);
+          });
+          await test.step(`member sees "${OFFICE_FILE_TEXT}" in the extracted text of "${file}"`, () =>
+            member.pages.resources.expectPreviewText(file, OFFICE_FILE_TEXT));
+        },
+      );
+    }
+  });
 
   test.describe(
     "A member processes a stored document from its row",

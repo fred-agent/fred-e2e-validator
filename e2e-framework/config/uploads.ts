@@ -6,8 +6,26 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import { PROJECT_ROOT } from "./environment.ts";
 
-/** A document. The document list uses the uploaded file's original name. */
-export type UploadFile = "e2e-sample.txt" | "e2e-table.csv";
+/**
+ * A document. The document list uses the uploaded file's original name. The
+ * office files and the PDF hold the two lines of `e2e-sample.txt`.
+ */
+export type UploadFile = "e2e-sample.txt" | "e2e-table.csv" | OfficeFile;
+
+/** A document in an office or PDF format, one page, slide or sheet long. */
+export type OfficeFile =
+  "e2e-sample.pdf" | "e2e-sample.docx" | "e2e-sample.pptx" | "e2e-sample.xlsx";
+
+/** The office files and the PDF, for the cases that upload each format. */
+export const OFFICE_FILES: readonly OfficeFile[] = [
+  "e2e-sample.pdf",
+  "e2e-sample.docx",
+  "e2e-sample.pptx",
+  "e2e-sample.xlsx",
+];
+
+/** A line every office file and the PDF hold. */
+export const OFFICE_FILE_TEXT = "This file checks that uploads work.";
 
 /** A document's content: the original one or the one that replaces it. */
 export type UploadVersion = "original" | "changed";

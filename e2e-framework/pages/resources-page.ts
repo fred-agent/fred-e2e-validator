@@ -450,6 +450,12 @@ export class ResourcesPage {
     await this.documents.preview(name);
   }
 
+  /** Shows the text Fred extracted from a document in its open preview. */
+  @step
+  async showExtractedText(name: string): Promise<void> {
+    await this.documents.showExtractedText(name);
+  }
+
   /** Expects a document's open preview to show a text of the document. */
   @step
   async expectPreviewText(name: string, text: string): Promise<void> {

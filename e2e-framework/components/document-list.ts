@@ -77,6 +77,21 @@ export class DocumentList {
     await expect(this.previewPanel(name)).toBeVisible();
   }
 
+  /**
+   * Shows the text Fred extracted from a document in its open preview: the
+   * tab "Raw". The tab "File" shows a PDF in a viewer, whose text the page
+   * does not hold, and an office file once Fred has rendered it as a PDF.
+   */
+  @step
+  async showExtractedText(name: string): Promise<void> {
+    const raw = this.previewPanel(name).getByRole("tab", {
+      name: "Raw",
+      exact: true,
+    });
+    await raw.click();
+    await expect(raw).toHaveAttribute("aria-selected", "true");
+  }
+
   /** Expects a document's open preview to show a text of the document. */
   @step
   async expectPreviewText(name: string, text: string): Promise<void> {

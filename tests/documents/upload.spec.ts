@@ -1,6 +1,7 @@
 // Uploading documents: members add files to the folders of a space they
 // can edit. Source: Help Center, "Resources".
 import {
+  OFFICE_FILES,
   PROCESSING_TIMEOUT,
   test,
   type Folder,
@@ -43,6 +44,24 @@ test.describe("Uploading documents", { tag: "@document" }, () => {
           member.pages.resources.expectStatus("e2e-sample.txt", "Done"));
       },
     );
+  });
+
+  test.describe("Office files and PDFs are processed", () => {
+    for (const file of OFFICE_FILES) {
+      test(
+        `A file "${file}" is listed as "Done"`,
+        { tag: ["@model", "@functional"] },
+        async ({ member }) => {
+          test.setTimeout(PROCESSING_TIMEOUT + 120_000);
+          await test.step(`member uploads "${file}" into the folder with processing and waits until Fred ends its processing`, async () => {
+            await member.flows.openFolder(folder);
+            await member.pages.resources.uploadForProcessing(file);
+          });
+          await test.step(`member sees "${file}" with the status "Done"`, () =>
+            member.pages.resources.expectStatus(file, "Done"));
+        },
+      );
+    }
   });
 
   test.describe("A file name that exists asks what to do", () => {
