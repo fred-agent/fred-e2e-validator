@@ -115,6 +115,16 @@ export class AgentCards {
     await this.menu.expectOptions(this.card(name), actions);
   }
 
+  /** Opens a card's menu, expects these actions among others and closes it without choosing. */
+  @step
+  async expectIncludedActions(
+    name: string,
+    actions: readonly AgentAction[],
+  ): Promise<void> {
+    await expect(this.card(name)).toBeVisible();
+    await this.menu.expectIncludedOptions(this.card(name), actions);
+  }
+
   /** Opens a card's "More actions" and chooses an action. */
   @step
   async choose(name: string, action: AgentAction): Promise<void> {

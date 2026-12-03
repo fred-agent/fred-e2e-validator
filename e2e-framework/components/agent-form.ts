@@ -183,6 +183,10 @@ export class AgentForm {
   /** Chooses the template of a new agent; the form then shows its fields. */
   @step
   async chooseTemplate(template: string): Promise<void> {
+    await expect(
+      this.template(template),
+      `The form of a new agent does not offer the template "${template}" of test-data.json: choose one that Fred offers to every new team`,
+    ).toBeVisible();
     await this.template(template).click();
     await expect(this.name).toBeVisible();
   }

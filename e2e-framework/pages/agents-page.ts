@@ -143,6 +143,18 @@ export class AgentsPage {
   }
 
   /**
+   * Opens a card's menu, expects these actions among others, which settings
+   * of the platform may add to, and closes it without choosing.
+   */
+  @step
+  async expectCardActionsInclude(
+    name: string,
+    actions: readonly AgentAction[],
+  ): Promise<void> {
+    await this.cards.expectIncludedActions(name, actions);
+  }
+
+  /**
    * Hovers a card's "Agent details" and expects the details to name the
    * agent's template after "Template".
    */

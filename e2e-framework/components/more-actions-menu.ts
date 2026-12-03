@@ -38,6 +38,19 @@ export class MoreActionsMenu<Option extends string> {
     await this.option(option).click();
   }
 
+  /** Opens the menu, expects these options among others and closes it unchanged. */
+  @step
+  async expectIncludedOptions(
+    scope: Locator,
+    options: readonly Option[],
+  ): Promise<void> {
+    await this.button(scope).click();
+    for (const option of options)
+      await expect(this.option(option)).toBeVisible();
+    await this.page.keyboard.press("Escape");
+    await expect(this.options).toBeHidden();
+  }
+
   /** Opens the menu, expects exactly these options and closes it unchanged. */
   @step
   async expectOptions(
