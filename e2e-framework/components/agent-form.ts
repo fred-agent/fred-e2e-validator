@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { step } from "../pages/step.ts";
 import { startingWith } from "./text-patterns.ts";
 
@@ -180,14 +180,26 @@ export class AgentForm {
     await expect(toggle).toBeChecked();
   }
 
-  /** Chooses the template of a new agent; the form then shows its fields. */
+  /**
+   * Chooses the template of a new agent; the form then shows its fields.
+   * When Fred skips the template step and opens the fields at once, as it
+   * may when it offers a single template, the test goes on and notes it.
+   */
   @step
   async chooseTemplate(template: string): Promise<void> {
+    const card = this.template(template);
     await expect(
-      this.template(template),
-      `The form of a new agent does not offer the template "${template}" of test-data.json: choose one that Fred offers to every new team`,
+      card.or(this.name),
+      `The form of a new agent neither offers the template "${template}" of test-data.json nor shows its fields: choose a template that Fred offers to every new team`,
     ).toBeVisible();
-    await this.template(template).click();
+    if (await this.name.isVisible()) {
+      test.info().annotations.push({
+        type: "template step skipped",
+        description: `Fred opened the fields of a new agent without offering the template "${template}"`,
+      });
+      return;
+    }
+    await card.click();
     await expect(this.name).toBeVisible();
   }
 
